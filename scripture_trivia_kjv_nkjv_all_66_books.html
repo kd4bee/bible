@@ -1,0 +1,2028 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Scripture Trivia — KJV & NKJV</title>
+  <style>
+    :root {
+      --bg-deep: #1b1214;
+      --bg-burgundy: #3b151e;
+      --bg-burgundy-light: #52202c;
+      --parchment: #f9f3e5;
+      --parchment-dark: #efe4cc;
+      --gold: #c9a24b;
+      --gold-light: #e5c675;
+      --gold-dark: #9e7b2d;
+      --ink: #2c2119;
+      --ink-muted: #665547;
+      --correct-bg: #e6f4ea;
+      --correct-border: #2e7d32;
+      --correct-text: #1b5e20;
+      --wrong-bg: #fce8e6;
+      --wrong-border: #c62828;
+      --wrong-text: #8e0000;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top, #4a1c26 0%, #1d1114 60%, #120b0d 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+    }
+
+    /* Decorative Outer Frame */
+    .app-shell {
+      width: 100%;
+      max-width: 780px;
+      background: var(--parchment);
+      border-radius: var(--radius);
+      border: 2px solid var(--gold);
+      box-shadow: var(--shadow), inset 0 0 0 6px var(--parchment), inset 0 0 0 7px rgba(201, 162, 75, 0.35);
+      overflow: hidden;
+      position: relative;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header Banner */
+    .header {
+      background: linear-gradient(135deg, var(--bg-burgundy) 0%, #2a0e15 100%);
+      color: var(--parchment);
+      padding: 22px 24px 18px;
+      text-align: center;
+      border-bottom: 3px solid var(--gold);
+      position: relative;
+    }
+
+    .header-ornament {
+      color: var(--gold-light);
+      font-size: 0.85rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.25rem);
+      color: var(--gold-light);
+      letter-spacing: 0.03em;
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .header p {
+      font-size: 0.92rem;
+      color: rgba(249, 243, 229, 0.82);
+      margin-top: 4px;
+    }
+
+    /* Content Area */
+    .content {
+      padding: 26px 28px 30px;
+    }
+
+    @media (max-width: 560px) {
+      .content { padding: 20px 16px 24px; }
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    /* Stats Ribbon on Start Screen */
+    .stats-ribbon {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .stat-pill {
+      background: var(--parchment-dark);
+      border: 1px solid rgba(201, 162, 75, 0.6);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--bg-burgundy);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill span {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 600px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+
+    .setting-group label.group-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--bg-burgundy);
+      margin-bottom: 8px;
+    }
+
+    .setting-full {
+      grid-column: 1 / -1;
+    }
+
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #d4c4a2;
+      background: #fffdf8;
+      color: var(--ink);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 3px rgba(201, 162, 75, 0.25);
+    }
+
+    /* Pill Selector Buttons */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      flex: 1 1 auto;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #d4c4a2;
+      background: #fffdf8;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--gold);
+      color: var(--bg-burgundy);
+    }
+
+    .pill-btn.active {
+      background: var(--bg-burgundy);
+      border-color: var(--bg-burgundy);
+      color: var(--gold-light);
+      box-shadow: 0 3px 10px rgba(59, 21, 30, 0.22);
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--parchment-dark);
+      border: 1px solid rgba(201, 162, 75, 0.45);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+    }
+
+    .toggle-info strong {
+      display: block;
+      font-size: 0.94rem;
+      color: var(--bg-burgundy);
+    }
+
+    .toggle-info small {
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #c8bba2;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    input:checked + .slider {
+      background-color: var(--bg-burgundy);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+      background-color: var(--gold-light);
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--bg-burgundy) 0%, var(--bg-burgundy-light) 100%);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 6px 18px rgba(59, 21, 30, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4b1a25 0%, #632735 100%);
+      box-shadow: 0 8px 22px rgba(59, 21, 30, 0.36);
+    }
+
+    .btn-secondary {
+      background: var(--parchment-dark);
+      color: var(--bg-burgundy);
+      border: 1.5px solid var(--gold);
+    }
+
+    .btn-secondary:hover {
+      background: #e6d7b9;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 500px) {
+      .btn-row { flex-direction: column; }
+    }
+
+    /* Quiz Top Bar */
+    .quiz-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hud-badge {
+      background: var(--parchment-dark);
+      border: 1px solid rgba(201, 162, 75, 0.55);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--bg-burgundy);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-badge.streak-hot {
+      background: #fff3cd;
+      border-color: #d4a017;
+      color: #7c5800;
+    }
+
+    .hud-badge.timer-warn {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      animation: pulse 0.8s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2d5bc;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--bg-burgundy), var(--gold));
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* Question Meta & Text */
+    .question-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .tag-version {
+      background: var(--bg-burgundy);
+      color: var(--gold-light);
+    }
+
+    .tag-cat {
+      background: #e7dcc4;
+      color: var(--ink);
+    }
+
+    .tag-diff {
+      border: 1px solid #cbb996;
+      color: var(--ink-muted);
+    }
+
+    .question-text {
+      font-size: clamp(1.15rem, 2.7vw, 1.42rem);
+      color: var(--ink);
+      line-height: 1.45;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    /* Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      background: #fffdf8;
+      border: 1.5px solid #d4c4a2;
+      border-radius: 12px;
+      color: var(--ink);
+      font-size: 0.97rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold-dark);
+      background: #fdf6e3;
+      transform: translateX(3px);
+    }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--parchment-dark);
+      color: var(--bg-burgundy);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #d4c4a2;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 600;
+    }
+
+    .option-btn.correct .option-key {
+      background: var(--correct-border);
+      color: #fff;
+      border-color: var(--correct-border);
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .option-btn.wrong .option-key {
+      background: var(--wrong-border);
+      color: #fff;
+      border-color: var(--wrong-border);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      display: none;
+      background: #fffdf7;
+      border-left: 4px solid var(--gold);
+      border-top: 1px solid #e4d6b8;
+      border-right: 1px solid #e4d6b8;
+      border-bottom: 1px solid #e4d6b8;
+      border-radius: 0 12px 12px 0;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.is-correct {
+      border-left-color: var(--correct-border);
+    }
+
+    .feedback-box.is-wrong {
+      border-left-color: var(--wrong-border);
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .feedback-ref {
+      font-family: Georgia, serif;
+      font-size: 0.88rem;
+      color: var(--bg-burgundy);
+      background: var(--parchment-dark);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .feedback-text {
+      font-size: 0.92rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .shortcut-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 12px;
+    }
+
+    /* Results Screen */
+    .results-hero {
+      text-align: center;
+      padding: 18px 14px 22px;
+      background: var(--parchment-dark);
+      border: 1.5px solid rgba(201, 162, 75, 0.55);
+      border-radius: 14px;
+      margin-bottom: 22px;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      background: var(--bg-burgundy);
+      color: var(--gold-light);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .results-hero h2 {
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+      color: var(--bg-burgundy);
+      margin-bottom: 6px;
+    }
+
+    .score-circle {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+
+    .score-sub {
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+
+    .results-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .results-stats { grid-template-columns: 1fr; }
+    }
+
+    .r-stat {
+      background: #fffdf8;
+      border: 1px solid #dfd1b4;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .r-stat strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--bg-burgundy);
+    }
+
+    .r-stat span {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Review List */
+    .review-section h3 {
+      color: var(--bg-burgundy);
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #dccca9;
+      padding-bottom: 6px;
+    }
+
+    .review-item {
+      background: #fffdf8;
+      border: 1px solid #dfd1b4;
+      border-left: 4px solid var(--wrong-border);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .review-item .r-q {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .review-item .r-meta {
+      font-size: 0.84rem;
+      color: var(--correct-text);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .review-item .r-note {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-note {
+      text-align: center;
+      color: rgba(249, 243, 229, 0.55);
+      font-size: 0.78rem;
+      margin-top: 14px;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-shell">
+    <header class="header">
+      <span class="header-ornament">✦ Holy Bible Trivia ✦</span>
+      <h1>Scripture Trivia</h1>
+      <p>King James Version (KJV) &amp; New King James Version (NKJV)</p>
+    </header>
+
+    <div class="content">
+
+      <!-- ==================== START SCREEN ==================== -->
+      <section id="start-screen" class="screen active" aria-label="Game Setup">
+        <div class="stats-ribbon">
+          <div class="stat-pill">📖 Coverage: <span id="coverage-display">66 Books • 66 Questions</span></div>
+          <div class="stat-pill">🏆 High Score: <span id="best-score-display">0</span></div>
+          <div class="stat-pill">🔥 Best Streak: <span id="best-streak-display">0</span></div>
+        </div>
+
+        <div class="settings-grid">
+          <div class="setting-group setting-full">
+            <label class="group-label" for="category-select">Category / Testament</label>
+            <select id="category-select">
+              <option value="All">All Books (Genesis – Revelation)</option>
+              <option value="Old Testament">Old Testament (39 Books)</option>
+              <option value="New Testament">New Testament (27 Books)</option>
+              <option value="Gospels & Acts">Gospels &amp; Acts</option>
+              <option value="Psalms & Proverbs">Psalms &amp; Proverbs</option>
+              <option value="Who Said It?">Who Said It?</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label class="group-label">Difficulty</label>
+            <div class="pill-group" id="difficulty-pills">
+              <button type="button" class="pill-btn active" data-value="All">Mixed</button>
+              <button type="button" class="pill-btn" data-value="Easy">Easy</button>
+              <button type="button" class="pill-btn" data-value="Medium">Medium</button>
+              <button type="button" class="pill-btn" data-value="Hard">Hard</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="group-label">Translation Filter</label>
+            <div class="pill-group" id="version-pills">
+              <button type="button" class="pill-btn active" data-value="Both">Both</button>
+              <button type="button" class="pill-btn" data-value="KJV">KJV</button>
+              <button type="button" class="pill-btn" data-value="NKJV">NKJV</button>
+            </div>
+          </div>
+
+          <div class="setting-group setting-full">
+            <label class="group-label">Number of Questions</label>
+            <div class="pill-group" id="count-pills">
+              <button type="button" class="pill-btn" data-value="5">5</button>
+              <button type="button" class="pill-btn active" data-value="10">10</button>
+              <button type="button" class="pill-btn" data-value="15">15</button>
+              <button type="button" class="pill-btn" data-value="66">All 66 Books</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <strong>20-Second Countdown Timer</strong>
+            <small>Test your recall under a gentle 20-second limit per question</small>
+          </div>
+          <label class="switch" aria-label="Toggle 20-second timer">
+            <input type="checkbox" id="timer-toggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <button type="button" id="start-btn" class="btn btn-primary">Begin Trivia</button>
+      </section>
+
+      <!-- ==================== QUIZ SCREEN ==================== -->
+      <section id="quiz-screen" class="screen" aria-label="Active Quiz">
+        <div class="quiz-hud">
+          <div class="hud-badge">Q <span id="q-current">1</span> / <span id="q-total">10</span></div>
+          <div class="hud-badge">Score: <span id="score-display">0</span></div>
+          <div class="hud-badge" id="streak-badge">🔥 Streak: <span id="streak-display">0</span></div>
+          <div class="hud-badge" id="timer-badge" style="display: none;">⏱ <span id="timer-display">20</span>s</div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="question-meta">
+          <span class="tag tag-version" id="q-version">KJV</span>
+          <span class="tag tag-cat" id="q-category">Old Testament</span>
+          <span class="tag tag-diff" id="q-difficulty">Easy</span>
+        </div>
+
+        <h2 class="question-text serif" id="question-text">Question loads here...</h2>
+
+        <div class="options-grid" id="options-grid"></div>
+
+        <div class="feedback-box" id="feedback-box" aria-live="polite">
+          <div class="feedback-title">
+            <span id="feedback-heading">Correct!</span>
+            <span class="feedback-ref" id="feedback-ref">Genesis 1:1</span>
+          </div>
+          <p class="feedback-text" id="feedback-text"></p>
+        </div>
+
+        <button type="button" id="next-btn" class="btn btn-primary" style="display: none;">Next Question →</button>
+        <p class="shortcut-hint">Shortcuts: Press <strong>1–4</strong> to answer, <strong>Enter</strong> or <strong>Space</strong> for next question.</p>
+      </section>
+
+      <!-- ==================== RESULTS SCREEN ==================== -->
+      <section id="results-screen" class="screen" aria-label="Quiz Results">
+        <div class="results-hero">
+          <span class="rank-badge" id="rank-badge">Faithful Berean</span>
+          <h2 class="serif" id="results-title">Well Done!</h2>
+          <div class="score-circle" id="final-score">0 / 10</div>
+          <p class="score-sub" id="final-percent">0% Accuracy</p>
+
+          <div class="results-stats">
+            <div class="r-stat">
+              <strong id="final-points">0</strong>
+              <span>Total Points</span>
+            </div>
+            <div class="r-stat">
+              <strong id="final-streak">0</strong>
+              <span>Best Streak</span>
+            </div>
+            <div class="r-stat">
+              <strong id="final-missed-count">0</strong>
+              <span>Missed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-section" id="review-section">
+          <h3 class="serif">Review Missed Questions</h3>
+          <div id="review-list"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="play-again-btn" class="btn btn-primary">Play Again</button>
+          <button type="button" id="settings-btn" class="btn btn-secondary">Change Settings</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <p class="footer-note">Scripture Trivia • KJV &amp; NKJV Study Edition • Progress saved locally</p>
+
+  <script>
+    // =========================================================================
+    // CURATED QUESTION BANK (All 66 Books of the Bible: 39 OT + 27 NT)
+    // Every single book from Genesis to Revelation is represented with at least 1 question.
+    // =========================================================================
+    const QUESTION_BANK = [
+      // ==================== OLD TESTAMENT (39 BOOKS) ====================
+      // 1. Genesis
+      {
+        book: "Genesis",
+        category: "Old Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "What did God create on the very first day of Creation?",
+        options: ["Sun and Moon", "Light", "Dry Land", "Living Creatures"],
+        answer: 1,
+        ref: "Genesis 1:3-5",
+        explanation: "On the first day God called forth light and divided the light from the darkness, calling the light Day and the darkness Night."
+      },
+      // 2. Exodus
+      {
+        book: "Exodus",
+        category: "Old Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "Which sea did God part so that the Israelites could cross on dry ground?",
+        options: ["Mediterranean Sea", "Dead Sea", "Sea of Galilee", "Red Sea"],
+        answer: 3,
+        ref: "Exodus 14:21-22",
+        explanation: "Moses stretched out his hand over the Red Sea, and the Lord drove it back with a strong east wind all night."
+      },
+      // 3. Leviticus
+      {
+        book: "Leviticus",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "Which book of the Bible gives the command to 'love your neighbor as yourself'?",
+        options: ["Exodus", "Leviticus", "Numbers", "Deuteronomy"],
+        answer: 1,
+        ref: "Leviticus 19:18",
+        explanation: "Long before the New Testament quoted it, Leviticus 19:18 taught Israel not to take vengeance or bear a grudge, but to love their neighbor."
+      },
+      // 4. Numbers
+      {
+        book: "Numbers",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "KJV",
+        question: "How many spies did Moses send to search out the land of Canaan?",
+        options: ["Seven", "Ten", "Twelve", "Forty"],
+        answer: 2,
+        ref: "Numbers 13:2-3",
+        explanation: "Moses sent twelve men—one leader from each of the twelve tribes of Israel—to spy out Canaan for forty days."
+      },
+      // 5. Deuteronomy
+      {
+        book: "Deuteronomy",
+        category: "Old Testament",
+        difficulty: "Easy",
+        version: "NKJV",
+        question: "On what mountain did Moses view the Promised Land before he died?",
+        options: ["Mount Sinai", "Mount Carmel", "Mount Nebo", "Mount Horeb"],
+        answer: 2,
+        ref: "Deuteronomy 34:1-5",
+        explanation: "Moses went up from the plains of Moab to Mount Nebo, where the Lord showed him all the land before his passing."
+      },
+      // 6. Joshua
+      {
+        book: "Joshua",
+        category: "Who Said It?",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "Who declared to his household that as for him and his house, they would serve the Lord?",
+        options: ["Moses", "Joshua", "Samuel", "Caleb"],
+        answer: 1,
+        ref: "Joshua 24:15",
+        explanation: "At Shechem, Joshua challenged Israel to choose whom they would serve and led by bold example."
+      },
+      // 7. Judges
+      {
+        book: "Judges",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "Which judge of Israel defeated the Midianites with only 300 men carrying trumpets and torches?",
+        options: ["Samson", "Gideon", "Deborah", "Jephthah"],
+        answer: 1,
+        ref: "Judges 7:7, 16",
+        explanation: "The Lord narrowed Gideon's army to 300 men so Israel would know the victory came from God, not their own strength."
+      },
+      // 8. Ruth
+      {
+        book: "Ruth",
+        category: "Who Said It?",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "Who told her mother-in-law Naomi that wherever she went, she would go, and her God would be her God?",
+        options: ["Orpah", "Ruth", "Esther", "Deborah"],
+        answer: 1,
+        ref: "Ruth 1:16",
+        explanation: "Ruth's loyal vow brought her to Bethlehem, where she became an ancestor of King David and Jesus Christ."
+      },
+      // 9. 1 Samuel
+      {
+        book: "1 Samuel",
+        category: "Old Testament",
+        difficulty: "Easy",
+        version: "NKJV",
+        question: "Who was the young shepherd that defeated the Philistine giant Goliath?",
+        options: ["Samuel", "David", "Jonathan", "Saul"],
+        answer: 1,
+        ref: "1 Samuel 17:49-50",
+        explanation: "David prevailed over Goliath with a sling and a single smooth stone from the brook, striking the giant in the forehead."
+      },
+      // 10. 2 Samuel
+      {
+        book: "2 Samuel",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "KJV",
+        question: "Which prophet confronted King David after his sin with Bathsheba by telling a parable of a rich man and a poor man's ewe lamb?",
+        options: ["Samuel", "Gad", "Nathan", "Elijah"],
+        answer: 2,
+        ref: "2 Samuel 12:1-7",
+        explanation: "Nathan told David a story of a stolen lamb, and when David grew angry, Nathan boldly declared, 'Thou art the man.'"
+      },
+      // 11. 1 Kings
+      {
+        book: "1 Kings",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "Which prophet was fed by ravens beside the Brook Cherith during a drought?",
+        options: ["Elisha", "Isaiah", "Elijah", "Jeremiah"],
+        answer: 2,
+        ref: "1 Kings 17:4-6",
+        explanation: "The ravens brought Elijah bread and meat in the morning and bread and meat in the evening, and he drank from the brook."
+      },
+      // 12. 2 Kings
+      {
+        book: "2 Kings",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "KJV",
+        question: "How many times did Elisha tell Naaman the Syrian to dip in the Jordan River to be cleansed of leprosy?",
+        options: ["Three times", "Five times", "Seven times", "Twelve times"],
+        answer: 2,
+        ref: "2 Kings 5:10-14",
+        explanation: "When Naaman humbled himself and dipped seven times in the Jordan according to Elisha's word, his flesh was restored."
+      },
+      // 13. 1 Chronicles
+      {
+        book: "1 Chronicles",
+        category: "Old Testament",
+        difficulty: "Hard",
+        version: "NKJV",
+        question: "Which obscure man in 1 Chronicles prayed that God would bless him, enlarge his territory, and keep him from evil?",
+        options: ["Jabez", "Othniel", "Hur", "Caleb"],
+        answer: 0,
+        ref: "1 Chronicles 4:10",
+        explanation: "In the middle of the genealogies, Jabez is honored for his sincere prayer, and Scripture notes that God granted what he requested."
+      },
+      // 14. 2 Chronicles
+      {
+        book: "2 Chronicles",
+        category: "Old Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "Which queen traveled from afar to test King Solomon with hard questions and beheld the glory of his kingdom?",
+        options: ["Queen of Sheba", "Queen Esther", "Queen Vashti", "Queen Jezebel"],
+        answer: 0,
+        ref: "2 Chronicles 9:1-6",
+        explanation: "The Queen of Sheba came to Jerusalem with a great retinue and admitted that not even half of Solomon's wisdom had been told her."
+      },
+      // 15. Ezra
+      {
+        book: "Ezra",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "Which Persian king issued the decree allowing the Jewish exiles to return to Jerusalem and rebuild the temple?",
+        options: ["Darius", "Cyrus", "Artaxerxes", "Xerxes"],
+        answer: 1,
+        ref: "Ezra 1:1-3",
+        explanation: "The Lord stirred up the spirit of King Cyrus of Persia to issue a proclamation encouraging the rebuilding of the house of God."
+      },
+      // 16. Nehemiah
+      {
+        book: "Nehemiah",
+        category: "Old Testament",
+        difficulty: "Hard",
+        version: "NKJV",
+        question: "How many days did it take Nehemiah and the people to rebuild the wall of Jerusalem?",
+        options: ["40 days", "52 days", "70 days", "120 days"],
+        answer: 1,
+        ref: "Nehemiah 6:15",
+        explanation: "Despite strong opposition, the wall was finished in fifty-two days because the people had a mind to work."
+      },
+      // 17. Esther
+      {
+        book: "Esther",
+        category: "Who Said It?",
+        difficulty: "Hard",
+        version: "KJV",
+        question: "Who told his cousin Esther that perhaps she had come to the kingdom for such a time as this?",
+        options: ["Haman", "Mordecai", "Nehemiah", "Ezra"],
+        answer: 1,
+        ref: "Esther 4:14",
+        explanation: "Mordecai encouraged Queen Esther to intercede bravely before King Ahasuerus to save her people."
+      },
+      // 18. Job
+      {
+        book: "Job",
+        category: "Old Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "What was the name of the land where the righteous and patient man Job lived?",
+        options: ["Uz", "Moab", "Midian", "Canaan"],
+        answer: 0,
+        ref: "Job 1:1",
+        explanation: "Job lived in the land of Uz and was described as blameless and upright, one who feared God and shunned evil."
+      },
+      // 19. Psalms
+      {
+        book: "Psalms",
+        category: "Psalms & Proverbs",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "Which famous Psalm begins with the line declaring the Lord as our Shepherd?",
+        options: ["Psalm 1", "Psalm 23", "Psalm 91", "Psalm 121"],
+        answer: 1,
+        ref: "Psalm 23:1",
+        explanation: "Psalm 23, written by David, is a beloved song of comfort describing God's faithful care and guidance."
+      },
+      // 20. Proverbs
+      {
+        book: "Proverbs",
+        category: "Psalms & Proverbs",
+        difficulty: "Easy",
+        version: "NKJV",
+        question: "According to Proverbs 1:7, what is the beginning of knowledge?",
+        options: ["Hard work", "Wealth", "The fear of the Lord", "Silence"],
+        answer: 2,
+        ref: "Proverbs 1:7",
+        explanation: "Reverent awe and respect for the Lord is the foundation of true knowledge and wisdom."
+      },
+      // 21. Ecclesiastes
+      {
+        book: "Ecclesiastes",
+        category: "Old Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "According to Ecclesiastes 3:1, to every thing there is a season, and a what to every purpose under the heaven?",
+        options: ["A price", "A time", "A reward", "A lesson"],
+        answer: 1,
+        ref: "Ecclesiastes 3:1",
+        explanation: "The Preacher writes that there is a time to be born and a time to die, a time to weep and a time to laugh."
+      },
+      // 22. Song of Solomon
+      {
+        book: "Song of Solomon",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "In Song of Solomon 2:1, what two poetic flowers does the Shulamite compare herself to?",
+        options: ["Iris and lotus", "Rose of Sharon and lily of the valleys", "Orchid and tulip", "Daisy and marigold"],
+        answer: 1,
+        ref: "Song of Solomon 2:1",
+        explanation: "She modestly speaks of herself as the rose of Sharon and the lily of the valleys in this poetic celebration of love."
+      },
+      // 23. Isaiah
+      {
+        book: "Isaiah",
+        category: "Who Said It?",
+        difficulty: "Medium",
+        version: "KJV",
+        question: "Which prophet answered the Lord's call by saying, 'Here am I; send me'?",
+        options: ["Jeremiah", "Ezekiel", "Isaiah", "Daniel"],
+        answer: 2,
+        ref: "Isaiah 6:8",
+        explanation: "After seeing the Lord's holiness in the temple and having his lips cleansed, Isaiah eagerly volunteered to go."
+      },
+      // 24. Jeremiah
+      {
+        book: "Jeremiah",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "To whose house did the Lord send Jeremiah to watch clay being shaped on a wheel?",
+        options: ["The baker", "The potter", "The silversmith", "The carpenter"],
+        answer: 1,
+        ref: "Jeremiah 18:2-6",
+        explanation: "At the potter's house, God illustrated His sovereign ability to reshape nations as clay in the potter's hand."
+      },
+      // 25. Lamentations
+      {
+        book: "Lamentations",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "KJV",
+        question: "According to Lamentations 3:22-23, what is new every morning?",
+        options: ["The Lord's mercies and compassions", "The sun and rain", "The harvest", "The law"],
+        answer: 0,
+        ref: "Lamentations 3:22-23",
+        explanation: "Even while mourning Jerusalem's ruin, Jeremiah declared that the Lord's compassions fail not and are new every morning."
+      },
+      // 26. Ezekiel
+      {
+        book: "Ezekiel",
+        category: "Old Testament",
+        difficulty: "Easy",
+        version: "NKJV",
+        question: "In Ezekiel 37, what did the Lord show the prophet in a valley that later came back to life?",
+        options: ["Withered trees", "Dry bones", "Empty jars", "Broken stones"],
+        answer: 1,
+        ref: "Ezekiel 37:1-5",
+        explanation: "The valley of very dry bones symbolized God's promise to breathe new life and hope into scattered Israel."
+      },
+      // 27. Daniel
+      {
+        book: "Daniel",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "KJV",
+        question: "What was the name of the ruler who saw the handwriting on the wall during a great feast?",
+        options: ["Belshazzar", "Nebuchadnezzar", "Darius", "Cyrus"],
+        answer: 0,
+        ref: "Daniel 5:1-5",
+        explanation: "During a feast in Babylon, Belshazzar saw fingers of a man's hand writing on the plaster of the palace wall."
+      },
+      // 28. Hosea
+      {
+        book: "Hosea",
+        category: "Old Testament",
+        difficulty: "Hard",
+        version: "NKJV",
+        question: "What was the name of Hosea's unfaithful wife, whom God commanded him to love again as a picture of His love for Israel?",
+        options: ["Gomer", "Rahab", "Tamar", "Delilah"],
+        answer: 0,
+        ref: "Hosea 1:2-3",
+        explanation: "Hosea's steadfast love for Gomer illustrated the Lord's covenant faithfulness despite Israel's spiritual unfaithfulness."
+      },
+      // 29. Joel
+      {
+        book: "Joel",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "KJV",
+        question: "Which book prophesies that God will pour out His Spirit on all flesh so sons and daughters will prophesy (quoted at Pentecost)?",
+        options: ["Amos", "Joel", "Micah", "Haggai"],
+        answer: 1,
+        ref: "Joel 2:28",
+        explanation: "Peter quoted Joel's prophecy on the Day of Pentecost in Acts 2 to explain the outpouring of the Holy Spirit."
+      },
+      // 30. Amos
+      {
+        book: "Amos",
+        category: "Old Testament",
+        difficulty: "Hard",
+        version: "NKJV",
+        question: "Before God called him to prophesy, what was Amos's occupation?",
+        options: ["Priest", "Shepherd and tender of sycamore fruit", "Fisherman", "Tax collector"],
+        answer: 1,
+        ref: "Amos 7:14",
+        explanation: "Amos humbly stated he was neither a prophet nor a son of a prophet, but a sheepbreeder and tender of sycamore fruit."
+      },
+      // 31. Obadiah
+      {
+        book: "Obadiah",
+        category: "Old Testament",
+        difficulty: "Hard",
+        version: "KJV",
+        question: "Against which proud neighboring nation (descendants of Esau) is the short one-chapter book of Obadiah directed?",
+        options: ["Edom", "Moab", "Ammon", "Assyria"],
+        answer: 0,
+        ref: "Obadiah 1:1-4",
+        explanation: "Obadiah is the shortest book in the Old Testament and pronounces judgment on Edom for its pride and cruelty toward Judah."
+      },
+      // 32. Jonah
+      {
+        book: "Jonah",
+        category: "Old Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "To which great city did God command Jonah to go and preach repentance?",
+        options: ["Babylon", "Nineveh", "Damascus", "Tarshish"],
+        answer: 1,
+        ref: "Jonah 1:2; 3:2-5",
+        explanation: "After fleeing toward Tarshish and spending three days in the great fish, Jonah preached to Nineveh and the city repented."
+      },
+      // 33. Micah
+      {
+        book: "Micah",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "According to Micah 5:2, which small town of Judah was prophesied to be the birthplace of the Messiah?",
+        options: ["Nazareth", "Bethlehem Ephrathah", "Hebron", "Shiloh"],
+        answer: 1,
+        ref: "Micah 5:2",
+        explanation: "Centuries before Christ's birth, Micah foretold that out of Bethlehem would come the One who is to be Ruler in Israel."
+      },
+      // 34. Nahum
+      {
+        book: "Nahum",
+        category: "Old Testament",
+        difficulty: "Hard",
+        version: "KJV",
+        question: "Which Assyrian capital city—previously spared in Jonah's day—did Nahum prophesy would fall?",
+        options: ["Nineveh", "Tyre", "Sidon", "Samaria"],
+        answer: 0,
+        ref: "Nahum 1:1; 3:7",
+        explanation: "About a century after Jonah, Nineveh returned to wickedness, and Nahum foretold its complete overthrow."
+      },
+      // 35. Habakkuk
+      {
+        book: "Habakkuk",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "Which famous statement from Habakkuk 2:4 is quoted three times in the New Testament?",
+        options: ["The just shall live by his faith", "God is love", "Pray without ceasing", "The Lord is my light"],
+        answer: 0,
+        ref: "Habakkuk 2:4",
+        explanation: "Habakkuk's declaration that the just shall live by faith is foundational to Romans, Galatians, and Hebrews."
+      },
+      // 36. Zephaniah
+      {
+        book: "Zephaniah",
+        category: "Old Testament",
+        difficulty: "Hard",
+        version: "NKJV",
+        question: "In Zephaniah 3:17, what does the prophet say the Lord will do over His redeemed people with gladness?",
+        options: ["Rejoice with singing", "Build a wall", "Send a rainbow", "Crown them with gold"],
+        answer: 0,
+        ref: "Zephaniah 3:17",
+        explanation: "Zephaniah paints a tender picture of the mighty Lord quieting His people with His love and rejoicing over them with singing."
+      },
+      // 37. Haggai
+      {
+        book: "Haggai",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "KJV",
+        question: "What did the prophet Haggai urge the returned exiles in Jerusalem to rebuild without delay?",
+        options: ["The palace", "The temple (house of the Lord)", "The marketplace", "The harbor"],
+        answer: 1,
+        ref: "Haggai 1:4, 8",
+        explanation: "Haggai gently rebuked the people for living in paneled houses while the Lord's house lay in ruins."
+      },
+      // 38. Zechariah
+      {
+        book: "Zechariah",
+        category: "Old Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "According to Zechariah 9:9, how would the coming King ride into Jerusalem?",
+        options: ["On a war horse", "In a golden chariot", "On a donkey, a colt", "On a camel"],
+        answer: 2,
+        ref: "Zechariah 9:9",
+        explanation: "This prophecy of a humble, righteous King riding a colt was fulfilled on Palm Sunday when Jesus entered Jerusalem."
+      },
+      // 39. Malachi
+      {
+        book: "Malachi",
+        category: "Old Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "In the final book of the Old Testament, Malachi 3:8 asks, 'Will a man rob God?' in connection with what?",
+        options: ["Sabbath rest", "Tithes and offerings", "Sacrificial lambs", "Prayers"],
+        answer: 1,
+        ref: "Malachi 3:8-10",
+        explanation: "Malachi reminded the people to honor God faithfully with tithes and offerings, promising abundant blessings."
+      },
+
+      // ==================== NEW TESTAMENT (27 BOOKS) ====================
+      // 40. Matthew
+      {
+        book: "Matthew",
+        category: "Gospels & Acts",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "In which town was Jesus Christ born?",
+        options: ["Nazareth", "Jerusalem", "Bethlehem", "Capernaum"],
+        answer: 2,
+        ref: "Matthew 2:1",
+        explanation: "Jesus was born in Bethlehem of Judea in the days of Herod the king, fulfilling the prophecy of Micah."
+      },
+      // 41. Mark
+      {
+        book: "Mark",
+        category: "Gospels & Acts",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "In Mark 2, how did four friends bring a paralyzed man to Jesus when the house was too crowded?",
+        options: ["Through a cellar tunnel", "Through an opening in the roof", "Across a garden wall", "By waiting until midnight"],
+        answer: 1,
+        ref: "Mark 2:3-5",
+        explanation: "Seeing their faith as they lowered the man through the uncovered roof, Jesus forgave his sins and healed him."
+      },
+      // 42. Luke
+      {
+        book: "Luke",
+        category: "Gospels & Acts",
+        difficulty: "Easy",
+        version: "NKJV",
+        question: "Who was the tax collector in Jericho who climbed a sycamore tree to see Jesus?",
+        options: ["Matthew", "Zacchaeus", "Bartimaeus", "Nicodemus"],
+        answer: 1,
+        ref: "Luke 19:2-4",
+        explanation: "Because he was short of stature, Zacchaeus climbed a sycamore tree, and Jesus invited Himself to stay at his house."
+      },
+      // 43. John
+      {
+        book: "John",
+        category: "Gospels & Acts",
+        difficulty: "Easy",
+        version: "NKJV",
+        question: "What was the very first miracle Jesus performed?",
+        options: ["Healing a leper", "Turning water into wine", "Walking on water", "Feeding the five thousand"],
+        answer: 1,
+        ref: "John 2:1-11",
+        explanation: "At a wedding in Cana of Galilee, Jesus turned water in six stone waterpots into fine wine."
+      },
+      // 44. Acts
+      {
+        book: "Acts",
+        category: "Gospels & Acts",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "In what city were the disciples first called Christians?",
+        options: ["Jerusalem", "Corinth", "Antioch", "Ephesus"],
+        answer: 2,
+        ref: "Acts 11:26",
+        explanation: "After Barnabas and Saul spent a whole year teaching there, the disciples were first called Christians in Antioch."
+      },
+      // 45. Romans
+      {
+        book: "Romans",
+        category: "New Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "According to Romans 6:23, the wages of sin is death, but what is the gift of God?",
+        options: ["Earthly peace", "Eternal life through Jesus Christ", "Great wisdom", "Prosperity"],
+        answer: 1,
+        ref: "Romans 6:23",
+        explanation: "Paul contrasts the earned penalty of sin with the free gift of eternal life in Christ Jesus our Lord."
+      },
+      // 46. 1 Corinthians
+      {
+        book: "1 Corinthians",
+        category: "New Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "Which New Testament book contains the famous chapter known as the 'Love Chapter'?",
+        options: ["Romans", "1 Corinthians", "Galatians", "1 John"],
+        answer: 1,
+        ref: "1 Corinthians 13",
+        explanation: "Paul writes in 1 Corinthians 13 that though he has great gifts, without charity (love) he is nothing."
+      },
+      // 47. 2 Corinthians
+      {
+        book: "2 Corinthians",
+        category: "New Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "According to 2 Corinthians 5:7, how do believers walk?",
+        options: ["By sight", "By faith, not by sight", "By law", "By feeling"],
+        answer: 1,
+        ref: "2 Corinthians 5:7",
+        explanation: "Paul reminds the Corinthian church to live by steadfast trust in God's unseen promises rather than outward appearances."
+      },
+      // 48. Galatians
+      {
+        book: "Galatians",
+        category: "New Testament",
+        difficulty: "Medium",
+        version: "KJV",
+        question: "How many fruits of the Spirit are listed in Galatians chapter 5?",
+        options: ["Seven", "Eight", "Nine", "Twelve"],
+        answer: 2,
+        ref: "Galatians 5:22-23",
+        explanation: "The fruit of the Spirit is ninefold: love, joy, peace, longsuffering, gentleness, goodness, faith, meekness, and temperance."
+      },
+      // 49. Ephesians
+      {
+        book: "Ephesians",
+        category: "New Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "According to Ephesians 6, what piece of spiritual armor is called 'the sword of the Spirit'?",
+        options: ["Prayer", "The Gospel of Peace", "The Word of God", "Faith"],
+        answer: 2,
+        ref: "Ephesians 6:17",
+        explanation: "Paul instructs believers to take the helmet of salvation and the sword of the Spirit, which is the word of God."
+      },
+      // 50. Philippians
+      {
+        book: "Philippians",
+        category: "Who Said It?",
+        difficulty: "Easy",
+        version: "NKJV",
+        question: "Who wrote in Philippians 4:13 that he could do all things through Christ who strengthens him?",
+        options: ["Peter", "Paul", "James", "John"],
+        answer: 1,
+        ref: "Philippians 4:13",
+        explanation: "Writing from imprisonment, Paul shared the secret of contentment in both abundance and need through Christ's strength."
+      },
+      // 51. Colossians
+      {
+        book: "Colossians",
+        category: "New Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "According to Colossians 3:23, whatever you do, how should you do it?",
+        options: ["Quickly", "Heartily, as to the Lord", "Secretly", "For praise"],
+        answer: 1,
+        ref: "Colossians 3:23",
+        explanation: "Paul teaches that everyday work becomes meaningful service when done wholeheartedly for the Lord."
+      },
+      // 52. 1 Thessalonians
+      {
+        book: "1 Thessalonians",
+        category: "New Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "What short, three-word command does Paul give in 1 Thessalonians 5:17?",
+        options: ["Fear not today", "Pray without ceasing", "Love all men", "Trust in God"],
+        answer: 1,
+        ref: "1 Thessalonians 5:17",
+        explanation: "Paul encourages believers to cultivate a continual attitude of prayer alongside rejoicing always and giving thanks."
+      },
+      // 53. 2 Thessalonians
+      {
+        book: "2 Thessalonians",
+        category: "New Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "What faithful reassurance does Paul give in 2 Thessalonians 3:3 about the Lord?",
+        options: ["He will establish and guard you from the evil one", "He will remove every trial", "He will make you wealthy", "He will give you a throne"],
+        answer: 0,
+        ref: "2 Thessalonians 3:3",
+        explanation: "Even amid opposition, Paul assures the church that the Lord is faithful to strengthen and protect them."
+      },
+      // 54. 1 Timothy
+      {
+        book: "1 Timothy",
+        category: "New Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "According to 1 Timothy 6:10, what is the root of all evil?",
+        options: ["Money itself", "The love of money", "Laziness", "Anger"],
+        answer: 1,
+        ref: "1 Timothy 6:10",
+        explanation: "Scripture carefully distinguishes between money itself and the love (covetousness) of money."
+      },
+      // 55. 2 Timothy
+      {
+        book: "2 Timothy",
+        category: "New Testament",
+        difficulty: "Easy",
+        version: "NKJV",
+        question: "According to 2 Timothy 3:16, all Scripture is given by what?",
+        options: ["Human tradition", "Inspiration of God", "Royal decree", "Angel dictation"],
+        answer: 1,
+        ref: "2 Timothy 3:16",
+        explanation: "All Scripture is God-breathed and profitable for doctrine, reproof, correction, and instruction in righteousness."
+      },
+      // 56. Titus
+      {
+        book: "Titus",
+        category: "New Testament",
+        difficulty: "Hard",
+        version: "NKJV",
+        question: "On which island did Paul leave Titus to set things in order and appoint elders in every city?",
+        options: ["Cyprus", "Crete", "Malta", "Patmos"],
+        answer: 1,
+        ref: "Titus 1:5",
+        explanation: "Paul left Titus on the island of Crete to strengthen the young churches and appoint faithful elders."
+      },
+      // 57. Philemon
+      {
+        book: "Philemon",
+        category: "New Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "Which runaway servant did Paul ask Philemon to welcome back as a beloved brother in Christ?",
+        options: ["Onesimus", "Tychicus", "Epaphras", "Mark"],
+        answer: 0,
+        ref: "Philemon 1:10-16",
+        explanation: "In this personal one-chapter epistle, Paul intercedes for Onesimus, whose name means 'useful' or 'profitable.'"
+      },
+      // 58. Hebrews
+      {
+        book: "Hebrews",
+        category: "New Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "Which Old Testament king and priest is highlighted in Hebrews as a type of Christ's eternal priesthood?",
+        options: ["Aaron", "Melchizedek", "Zadok", "Solomon"],
+        answer: 1,
+        ref: "Hebrews 7:1-3",
+        explanation: "Melchizedek, king of Salem and priest of the Most High God, foreshadowed Jesus' priesthood forever."
+      },
+      // 59. James
+      {
+        book: "James",
+        category: "New Testament",
+        difficulty: "Easy",
+        version: "KJV",
+        question: "According to James 2:17, what is faith without works?",
+        options: ["Weak", "Dead", "Sufficient", "Hidden"],
+        answer: 1,
+        ref: "James 2:17",
+        explanation: "James teaches that genuine, living faith naturally produces acts of love and obedience."
+      },
+      // 60. 1 Peter
+      {
+        book: "1 Peter",
+        category: "New Testament",
+        difficulty: "Medium",
+        version: "NKJV",
+        question: "In 1 Peter 5:7, what does Peter instruct believers to cast upon God?",
+        options: ["Their crowns", "All their care", "Their past mistakes", "Their wealth"],
+        answer: 1,
+        ref: "1 Peter 5:7",
+        explanation: "Believers are invited to cast all their anxiety and care upon Him because He deeply cares for them."
+      },
+      // 61. 2 Peter
+      {
+        book: "2 Peter",
+        category: "New Testament",
+        difficulty: "Medium",
+        version: "KJV",
+        question: "According to 2 Peter 3:8, one day with the Lord is as a thousand what?",
+        options: ["Months", "Years", "Generations", "Moments"],
+        answer: 1,
+        ref: "2 Peter 3:8",
+        explanation: "Peter reminds readers that God is outside of human time and is patient, not willing that any should perish."
+      },
+      // 62. 1 John
+      {
+        book: "1 John",
+        category: "New Testament",
+        difficulty: "Easy",
+        version: "NKJV",
+        question: "According to 1 John 1:9, if we confess our sins, what is God faithful and just to do?",
+        options: ["Forgive us and cleanse us from all unrighteousness", "Test us for a year", "Remind us later", "Keep silent"],
+        answer: 0,
+        ref: "1 John 1:9",
+        explanation: "John assures believers of God's ready forgiveness and cleansing through honest confession."
+      },
+      // 63. 2 John
+      {
+        book: "2 John",
+        category: "New Testament",
+        difficulty: "Hard",
+        version: "KJV",
+        question: "To whom is the brief letter of 2 John addressed?",
+        options: ["Gaius", "The elect lady and her children", "Philemon", "The church at Rome"],
+        answer: 1,
+        ref: "2 John 1:1",
+        explanation: "John calls himself 'the elder' and writes to the elect lady and her children, urging them to walk in truth and love."
+      },
+      // 64. 3 John
+      {
+        book: "3 John",
+        category: "New Testament",
+        difficulty: "Hard",
+        version: "NKJV",
+        question: "Who is the beloved friend commended for hospitality and walking in the truth in 3 John?",
+        options: ["Diotrephes", "Gaius", "Demetrius", "Silas"],
+        answer: 1,
+        ref: "3 John 1:1-6",
+        explanation: "John expresses great joy hearing that his beloved friend Gaius walks in the truth and warmly welcomes traveling believers."
+      },
+      // 65. Jude
+      {
+        book: "Jude",
+        category: "New Testament",
+        difficulty: "Hard",
+        version: "KJV",
+        question: "In the one-chapter book of Jude, which apostle's brother is the author identified as?",
+        options: ["Brother of James", "Brother of Andrew", "Brother of Matthew", "Brother of Philip"],
+        answer: 0,
+        ref: "Jude 1:1",
+        explanation: "Jude identifies himself as a servant of Jesus Christ and brother of James, urging believers to contend earnestly for the faith."
+      },
+      // 66. Revelation
+      {
+        book: "Revelation",
+        category: "New Testament",
+        difficulty: "Easy",
+        version: "NKJV",
+        question: "Which island was the Apostle John exiled to when he wrote the Book of Revelation?",
+        options: ["Patmos", "Rhodes", "Crete", "Cyprus"],
+        answer: 0,
+        ref: "Revelation 1:9",
+        explanation: "John states he was on the island called Patmos for the word of God and for the testimony of Jesus Christ."
+      }
+    ];
+
+    // =========================================================================
+    // STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY_SCORE = "scripture_trivia_best_score";
+    const STORAGE_KEY_STREAK = "scripture_trivia_best_streak";
+
+    const state = {
+      category: "All",
+      difficulty: "All",
+      version: "Both",
+      count: 10,
+      timerEnabled: false,
+      questions: [],
+      currentIndex: 0,
+      scorePoints: 0,
+      correctCount: 0,
+      streak: 0,
+      bestRunStreak: 0,
+      missed: [],
+      answered: false,
+      timeLeft: 20,
+      timerId: null
+    };
+
+    // DOM References
+    const screens = {
+      start: document.getElementById("start-screen"),
+      quiz: document.getElementById("quiz-screen"),
+      results: document.getElementById("results-screen")
+    };
+
+    const el = {
+      bestScoreDisplay: document.getElementById("best-score-display"),
+      bestStreakDisplay: document.getElementById("best-streak-display"),
+      categorySelect: document.getElementById("category-select"),
+      difficultyPills: document.getElementById("difficulty-pills"),
+      versionPills: document.getElementById("version-pills"),
+      countPills: document.getElementById("count-pills"),
+      timerToggle: document.getElementById("timer-toggle"),
+      startBtn: document.getElementById("start-btn"),
+
+      qCurrent: document.getElementById("q-current"),
+      qTotal: document.getElementById("q-total"),
+      scoreDisplay: document.getElementById("score-display"),
+      streakDisplay: document.getElementById("streak-display"),
+      streakBadge: document.getElementById("streak-badge"),
+      timerBadge: document.getElementById("timer-badge"),
+      timerDisplay: document.getElementById("timer-display"),
+      progressFill: document.getElementById("progress-fill"),
+
+      qVersion: document.getElementById("q-version"),
+      qCategory: document.getElementById("q-category"),
+      qDifficulty: document.getElementById("q-difficulty"),
+      questionText: document.getElementById("question-text"),
+      optionsGrid: document.getElementById("options-grid"),
+
+      feedbackBox: document.getElementById("feedback-box"),
+      feedbackHeading: document.getElementById("feedback-heading"),
+      feedbackRef: document.getElementById("feedback-ref"),
+      feedbackText: document.getElementById("feedback-text"),
+      nextBtn: document.getElementById("next-btn"),
+
+      rankBadge: document.getElementById("rank-badge"),
+      resultsTitle: document.getElementById("results-title"),
+      finalScore: document.getElementById("final-score"),
+      finalPercent: document.getElementById("final-percent"),
+      finalPoints: document.getElementById("final-points"),
+      finalStreak: document.getElementById("final-streak"),
+      finalMissedCount: document.getElementById("final-missed-count"),
+      reviewSection: document.getElementById("review-section"),
+      reviewList: document.getElementById("review-list"),
+      playAgainBtn: document.getElementById("play-again-btn"),
+      settingsBtn: document.getElementById("settings-btn")
+    };
+
+    // =========================================================================
+    // INITIALIZATION & HELPERS
+    // =========================================================================
+    function loadSavedStats() {
+      const savedScore = parseInt(localStorage.getItem(STORAGE_KEY_SCORE) || "0", 10);
+      const savedStreak = parseInt(localStorage.getItem(STORAGE_KEY_STREAK) || "0", 10);
+      el.bestScoreDisplay.textContent = savedScore;
+      el.bestStreakDisplay.textContent = savedStreak;
+    }
+
+    function saveStatsIfBetter() {
+      const prevScore = parseInt(localStorage.getItem(STORAGE_KEY_SCORE) || "0", 10);
+      const prevStreak = parseInt(localStorage.getItem(STORAGE_KEY_STREAK) || "0", 10);
+      if (state.scorePoints > prevScore) {
+        localStorage.setItem(STORAGE_KEY_SCORE, String(state.scorePoints));
+      }
+      if (state.bestRunStreak > prevStreak) {
+        localStorage.setItem(STORAGE_KEY_STREAK, String(state.bestRunStreak));
+      }
+      loadSavedStats();
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach((s) => s.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setupPillGroup(container, onSelect) {
+      const buttons = container.querySelectorAll(".pill-btn");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buttons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          onSelect(btn.dataset.value);
+        });
+      });
+    }
+
+    // Wire up setup pills
+    setupPillGroup(el.difficultyPills, (val) => (state.difficulty = val));
+    setupPillGroup(el.versionPills, (val) => (state.version = val));
+    setupPillGroup(el.countPills, (val) => (state.count = parseInt(val, 10)));
+
+    // =========================================================================
+    // QUIZ FLOW
+    // =========================================================================
+    function buildQuestionSet() {
+      let pool = QUESTION_BANK.filter((q) => {
+        const catOk = state.category === "All" || q.category === state.category;
+        const diffOk = state.difficulty === "All" || q.difficulty === state.difficulty;
+        const verOk = state.version === "Both" || q.version === state.version;
+        return catOk && diffOk && verOk;
+      });
+
+      // Fallback gracefully if a very narrow filter yields fewer than requested
+      if (pool.length < state.count) {
+        const fallback = QUESTION_BANK.filter(
+          (q) => !pool.includes(q) && (state.category === "All" || q.category === state.category)
+        );
+        pool = [...pool, ...shuffle(fallback)];
+      }
+      if (pool.length < state.count) {
+        const remaining = QUESTION_BANK.filter((q) => !pool.includes(q));
+        pool = [...pool, ...shuffle(remaining)];
+      }
+
+      return shuffle(pool).slice(0, state.count);
+    }
+
+    function startQuiz() {
+      state.category = el.categorySelect.value;
+      state.timerEnabled = el.timerToggle.checked;
+      state.questions = buildQuestionSet();
+      state.currentIndex = 0;
+      state.scorePoints = 0;
+      state.correctCount = 0;
+      state.streak = 0;
+      state.bestRunStreak = 0;
+      state.missed = [];
+
+      el.qTotal.textContent = state.questions.length;
+      el.scoreDisplay.textContent = "0";
+      el.streakDisplay.textContent = "0";
+      el.streakBadge.classList.remove("streak-hot");
+
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (!state.timerEnabled) {
+        el.timerBadge.style.display = "none";
+        return;
+      }
+      el.timerBadge.style.display = "inline-flex";
+      el.timerBadge.classList.remove("timer-warn");
+      state.timeLeft = 20;
+      el.timerDisplay.textContent = state.timeLeft;
+
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        el.timerDisplay.textContent = Math.max(0, state.timeLeft);
+        if (state.timeLeft <= 5) {
+          el.timerBadge.classList.add("timer-warn");
+        }
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          handleAnswer(-1, true);
+        }
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      state.answered = false;
+
+      el.qCurrent.textContent = state.currentIndex + 1;
+      el.progressFill.style.width = `${(state.currentIndex / state.questions.length) * 100}%`;
+
+      el.qVersion.textContent = q.version;
+      el.qCategory.textContent = q.category;
+      el.qDifficulty.textContent = q.difficulty;
+      el.questionText.textContent = q.question;
+
+      el.feedbackBox.className = "feedback-box";
+      el.nextBtn.style.display = "none";
+      el.nextBtn.textContent =
+        state.currentIndex === state.questions.length - 1 ? "See Results →" : "Next Question →";
+
+      el.optionsGrid.innerHTML = "";
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-key">${idx + 1}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => handleAnswer(idx, false));
+        el.optionsGrid.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function handleAnswer(selectedIndex, timedOut) {
+      if (state.answered) return;
+      state.answered = true;
+      stopTimer();
+
+      const q = state.questions[state.currentIndex];
+      const buttons = el.optionsGrid.querySelectorAll(".option-btn");
+      buttons.forEach((b) => (b.disabled = true));
+
+      const isCorrect = !timedOut && selectedIndex === q.answer;
+
+      if (isCorrect) {
+        buttons[selectedIndex].classList.add("correct");
+        state.correctCount++;
+        state.streak++;
+        if (state.streak > state.bestRunStreak) {
+          state.bestRunStreak = state.streak;
+        }
+        // Points: 10 base + 2 bonus per streak level over 1
+        const bonus = state.streak > 1 ? (state.streak - 1) * 2 : 0;
+        const earned = 10 + bonus;
+        state.scorePoints += earned;
+
+        el.feedbackHeading.textContent =
+          bonus > 0 ? `✓ Correct! (+${earned} pts • Streak Bonus!)` : `✓ Correct! (+${earned} pts)`;
+        el.feedbackHeading.style.color = "var(--correct-text)";
+        el.feedbackBox.className = "feedback-box show is-correct";
+      } else {
+        if (!timedOut && buttons[selectedIndex]) {
+          buttons[selectedIndex].classList.add("wrong");
+        }
+        buttons[q.answer].classList.add("correct");
+        state.streak = 0;
+        state.missed.push({
+          question: q.question,
+          correctAnswer: q.options[q.answer],
+          ref: q.ref,
+          version: q.version,
+          explanation: q.explanation
+        });
+
+        el.feedbackHeading.textContent = timedOut ? "⏱ Time's Up!" : "✗ Not Quite";
+        el.feedbackHeading.style.color = "var(--wrong-text)";
+        el.feedbackBox.className = "feedback-box show is-wrong";
+      }
+
+      el.feedbackRef.textContent = `${q.ref} (${q.version})`;
+      el.feedbackText.textContent = q.explanation;
+
+      el.scoreDisplay.textContent = state.scorePoints;
+      el.streakDisplay.textContent = state.streak;
+      if (state.streak >= 3) {
+        el.streakBadge.classList.add("streak-hot");
+      } else {
+        el.streakBadge.classList.remove("streak-hot");
+      }
+
+      el.progressFill.style.width = `${((state.currentIndex + 1) / state.questions.length) * 100}%`;
+      el.nextBtn.style.display = "inline-flex";
+    }
+
+    function nextStep() {
+      if (!state.answered) return;
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function getRank(pct) {
+      if (pct >= 90) return { badge: "Scripture Scholar", title: "Extraordinary Knowledge!" };
+      if (pct >= 75) return { badge: "Faithful Berean", title: "Well Done!" };
+      if (pct >= 50) return { badge: "Diligent Seeker", title: "Great Effort!" };
+      return { badge: "Eager Student", title: "Keep Searching the Scriptures!" };
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      saveStatsIfBetter();
+
+      const total = state.questions.length;
+      const pct = Math.round((state.correctCount / total) * 100);
+      const rank = getRank(pct);
+
+      el.rankBadge.textContent = rank.badge;
+      el.resultsTitle.textContent = rank.title;
+      el.finalScore.textContent = `${state.correctCount} / ${total}`;
+      el.finalPercent.textContent = `${pct}% Accuracy`;
+      el.finalPoints.textContent = state.scorePoints;
+      el.finalStreak.textContent = state.bestRunStreak;
+      el.finalMissedCount.textContent = state.missed.length;
+
+      el.reviewList.innerHTML = "";
+      if (state.missed.length === 0) {
+        el.reviewSection.style.display = "none";
+      } else {
+        el.reviewSection.style.display = "block";
+        state.missed.forEach((m) => {
+          const item = document.createElement("div");
+          item.className = "review-item";
+          item.innerHTML = `
+            <div class="r-q">${m.question}</div>
+            <div class="r-meta">Answer: ${m.correctAnswer} — ${m.ref} (${m.version})</div>
+            <div class="r-note">${m.explanation}</div>
+          `;
+          el.reviewList.appendChild(item);
+        });
+      }
+
+      showScreen("results");
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & KEYBOARD SHORTCUTS
+    // =========================================================================
+    el.startBtn.addEventListener("click", startQuiz);
+    el.nextBtn.addEventListener("click", nextStep);
+    el.playAgainBtn.addEventListener("click", startQuiz);
+    el.settingsBtn.addEventListener("click", () => {
+      stopTimer();
+      showScreen("start");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!screens.quiz.classList.contains("active")) return;
+
+      if (!state.answered && ["1", "2", "3", "4"].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        handleAnswer(idx, false);
+      } else if (state.answered && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        nextStep();
+      }
+    });
+
+    // Boot
+    loadSavedStats();
+  </script>
+</body>
+</html>
