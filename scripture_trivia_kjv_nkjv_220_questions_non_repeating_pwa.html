@@ -1,0 +1,2065 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#3b151e" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Scripture Trivia" />
+  <link id="dynamic-favicon" rel="icon" type="image/png" />
+  <link id="dynamic-apple-icon" rel="apple-touch-icon" />
+  <link id="dynamic-manifest" rel="manifest" />
+  <title>Scripture Trivia — KJV & NKJV</title>
+  <style>
+    :root {
+      --bg-deep: #1b1214;
+      --bg-burgundy: #3b151e;
+      --bg-burgundy-light: #52202c;
+      --parchment: #f9f3e5;
+      --parchment-dark: #efe4cc;
+      --gold: #c9a24b;
+      --gold-light: #e5c675;
+      --gold-dark: #9e7b2d;
+      --ink: #2c2119;
+      --ink-muted: #665547;
+      --correct-bg: #e6f4ea;
+      --correct-border: #2e7d32;
+      --correct-text: #1b5e20;
+      --wrong-bg: #fce8e6;
+      --wrong-border: #c62828;
+      --wrong-text: #8e0000;
+      --shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: radial-gradient(circle at top, #4a1c26 0%, #1d1114 60%, #120b0d 100%);
+      color: var(--ink);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      line-height: 1.5;
+    }
+
+    h1, h2, h3, .serif {
+      font-family: Georgia, "Palatino Linotype", "Book Antiqua", Palatino, serif;
+    }
+
+    /* Decorative Outer Frame */
+    .app-shell {
+      width: 100%;
+      max-width: 780px;
+      background: var(--parchment);
+      border-radius: var(--radius);
+      border: 2px solid var(--gold);
+      box-shadow: var(--shadow), inset 0 0 0 6px var(--parchment), inset 0 0 0 7px rgba(201, 162, 75, 0.35);
+      overflow: hidden;
+      position: relative;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Header Banner */
+    .header {
+      background: linear-gradient(135deg, var(--bg-burgundy) 0%, #2a0e15 100%);
+      color: var(--parchment);
+      padding: 22px 24px 18px;
+      text-align: center;
+      border-bottom: 3px solid var(--gold);
+      position: relative;
+    }
+
+    .header-actions {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      z-index: 5;
+    }
+
+    .icon-action-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 253, 248, 0.1);
+      color: var(--gold-light);
+      border: 1px solid rgba(229, 198, 117, 0.55);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    .icon-action-btn:hover {
+      background: rgba(229, 198, 117, 0.2);
+      border-color: var(--gold-light);
+    }
+
+    .icon-action-btn:active {
+      transform: translateY(1px);
+    }
+
+    .icon-action-btn svg {
+      width: 15px;
+      height: 15px;
+      flex-shrink: 0;
+    }
+
+    @media (max-width: 560px) {
+      .header {
+        padding-top: 48px;
+      }
+      .header-actions {
+        top: 10px;
+        right: 10px;
+      }
+      .icon-action-btn span {
+        display: none;
+      }
+      .icon-action-btn {
+        padding: 7px 9px;
+      }
+    }
+
+    .header-ornament {
+      color: var(--gold-light);
+      font-size: 0.85rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+      display: block;
+    }
+
+    .header h1 {
+      font-size: clamp(1.6rem, 4vw, 2.25rem);
+      color: var(--gold-light);
+      letter-spacing: 0.03em;
+      font-weight: 700;
+      text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
+    }
+
+    .header p {
+      font-size: 0.92rem;
+      color: rgba(249, 243, 229, 0.82);
+      margin-top: 4px;
+    }
+
+    /* Content Area */
+    .content {
+      padding: 26px 28px 30px;
+    }
+
+    @media (max-width: 560px) {
+      .content { padding: 20px 16px 24px; }
+    }
+
+    /* Screens */
+    .screen {
+      display: none;
+    }
+
+    .screen.active {
+      display: block;
+      animation: fadeIn 0.35s ease;
+    }
+
+    /* Stats Ribbon on Start Screen */
+    .stats-ribbon {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 22px;
+    }
+
+    .stat-pill {
+      background: var(--parchment-dark);
+      border: 1px solid rgba(201, 162, 75, 0.6);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--bg-burgundy);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .stat-pill span {
+      color: var(--ink);
+      font-weight: 700;
+    }
+
+    /* Settings Grid */
+    .settings-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    @media (max-width: 600px) {
+      .settings-grid { grid-template-columns: 1fr; }
+    }
+
+    .setting-group label.group-label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--bg-burgundy);
+      margin-bottom: 8px;
+    }
+
+    .setting-full {
+      grid-column: 1 / -1;
+    }
+
+    select {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1.5px solid #d4c4a2;
+      background: #fffdf8;
+      color: var(--ink);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    select:focus {
+      border-color: var(--gold-dark);
+      box-shadow: 0 0 0 3px rgba(201, 162, 75, 0.25);
+    }
+
+    /* Pill Selector Buttons */
+    .pill-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .pill-btn {
+      flex: 1 1 auto;
+      padding: 9px 12px;
+      border-radius: 10px;
+      border: 1.5px solid #d4c4a2;
+      background: #fffdf8;
+      color: var(--ink-muted);
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-align: center;
+    }
+
+    .pill-btn:hover {
+      border-color: var(--gold);
+      color: var(--bg-burgundy);
+    }
+
+    .pill-btn.active {
+      background: var(--bg-burgundy);
+      border-color: var(--bg-burgundy);
+      color: var(--gold-light);
+      box-shadow: 0 3px 10px rgba(59, 21, 30, 0.22);
+    }
+
+    /* Toggle Switch */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: var(--parchment-dark);
+      border: 1px solid rgba(201, 162, 75, 0.45);
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 24px;
+    }
+
+    .toggle-info strong {
+      display: block;
+      font-size: 0.94rem;
+      color: var(--bg-burgundy);
+    }
+
+    .toggle-info small {
+      color: var(--ink-muted);
+      font-size: 0.82rem;
+    }
+
+    .switch {
+      position: relative;
+      display: inline-block;
+      width: 50px;
+      height: 28px;
+      flex-shrink: 0;
+    }
+
+    .switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .slider {
+      position: absolute;
+      cursor: pointer;
+      inset: 0;
+      background-color: #c8bba2;
+      transition: 0.25s;
+      border-radius: 999px;
+    }
+
+    .slider:before {
+      position: absolute;
+      content: "";
+      height: 20px;
+      width: 20px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.25s;
+      border-radius: 50%;
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    input:checked + .slider {
+      background-color: var(--bg-burgundy);
+    }
+
+    input:checked + .slider:before {
+      transform: translateX(22px);
+      background-color: var(--gold-light);
+    }
+
+    /* Primary & Secondary Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 22px;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      border: none;
+      transition: transform 0.15s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--bg-burgundy) 0%, var(--bg-burgundy-light) 100%);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      box-shadow: 0 6px 18px rgba(59, 21, 30, 0.28);
+    }
+
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #4b1a25 0%, #632735 100%);
+      box-shadow: 0 8px 22px rgba(59, 21, 30, 0.36);
+    }
+
+    .btn-secondary {
+      background: var(--parchment-dark);
+      color: var(--bg-burgundy);
+      border: 1.5px solid var(--gold);
+    }
+
+    .btn-secondary:hover {
+      background: #e6d7b9;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 500px) {
+      .btn-row { flex-direction: column; }
+    }
+
+    /* Quiz Top Bar */
+    .quiz-hud {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .hud-badge {
+      background: var(--parchment-dark);
+      border: 1px solid rgba(201, 162, 75, 0.55);
+      border-radius: 999px;
+      padding: 5px 13px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      color: var(--bg-burgundy);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .hud-badge.streak-hot {
+      background: #fff3cd;
+      border-color: #d4a017;
+      color: #7c5800;
+    }
+
+    .hud-badge.timer-warn {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+      animation: pulse 0.8s infinite alternate;
+    }
+
+    @keyframes pulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      background: #e2d5bc;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 22px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--bg-burgundy), var(--gold));
+      width: 0%;
+      transition: width 0.4s ease;
+    }
+
+    /* Question Meta & Text */
+    .question-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .tag-version {
+      background: var(--bg-burgundy);
+      color: var(--gold-light);
+    }
+
+    .tag-cat {
+      background: #e7dcc4;
+      color: var(--ink);
+    }
+
+    .tag-diff {
+      border: 1px solid #cbb996;
+      color: var(--ink-muted);
+    }
+
+    .question-text {
+      font-size: clamp(1.15rem, 2.7vw, 1.42rem);
+      color: var(--ink);
+      line-height: 1.45;
+      margin-bottom: 20px;
+      font-weight: 600;
+    }
+
+    /* Options */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 11px;
+      margin-bottom: 20px;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      background: #fffdf8;
+      border: 1.5px solid #d4c4a2;
+      border-radius: 12px;
+      color: var(--ink);
+      font-size: 0.97rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--gold-dark);
+      background: #fdf6e3;
+      transform: translateX(3px);
+    }
+
+    .option-key {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: var(--parchment-dark);
+      color: var(--bg-burgundy);
+      font-size: 0.82rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #d4c4a2;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct-border);
+      color: var(--correct-text);
+      font-weight: 600;
+    }
+
+    .option-btn.correct .option-key {
+      background: var(--correct-border);
+      color: #fff;
+      border-color: var(--correct-border);
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong-border);
+      color: var(--wrong-text);
+    }
+
+    .option-btn.wrong .option-key {
+      background: var(--wrong-border);
+      color: #fff;
+      border-color: var(--wrong-border);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    /* Feedback Box */
+    .feedback-box {
+      display: none;
+      background: #fffdf7;
+      border-left: 4px solid var(--gold);
+      border-top: 1px solid #e4d6b8;
+      border-right: 1px solid #e4d6b8;
+      border-bottom: 1px solid #e4d6b8;
+      border-radius: 0 12px 12px 0;
+      padding: 16px 18px;
+      margin-bottom: 18px;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .feedback-box.show {
+      display: block;
+    }
+
+    .feedback-box.is-correct {
+      border-left-color: var(--correct-border);
+    }
+
+    .feedback-box.is-wrong {
+      border-left-color: var(--wrong-border);
+    }
+
+    .feedback-title {
+      font-weight: 700;
+      font-size: 0.98rem;
+      margin-bottom: 6px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .feedback-ref {
+      font-family: Georgia, serif;
+      font-size: 0.88rem;
+      color: var(--bg-burgundy);
+      background: var(--parchment-dark);
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    .feedback-text {
+      font-size: 0.92rem;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+
+    .shortcut-hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 12px;
+    }
+
+    /* Results Screen */
+    .results-hero {
+      text-align: center;
+      padding: 18px 14px 22px;
+      background: var(--parchment-dark);
+      border: 1.5px solid rgba(201, 162, 75, 0.55);
+      border-radius: 14px;
+      margin-bottom: 22px;
+    }
+
+    .rank-badge {
+      display: inline-block;
+      background: var(--bg-burgundy);
+      color: var(--gold-light);
+      padding: 5px 16px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .results-hero h2 {
+      font-size: clamp(1.5rem, 4vw, 2.1rem);
+      color: var(--bg-burgundy);
+      margin-bottom: 6px;
+    }
+
+    .score-circle {
+      font-size: 2.6rem;
+      font-weight: 800;
+      color: var(--ink);
+      line-height: 1.1;
+      margin: 8px 0;
+    }
+
+    .score-sub {
+      color: var(--ink-muted);
+      font-size: 0.94rem;
+    }
+
+    .results-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 480px) {
+      .results-stats { grid-template-columns: 1fr; }
+    }
+
+    .r-stat {
+      background: #fffdf8;
+      border: 1px solid #dfd1b4;
+      border-radius: 10px;
+      padding: 10px;
+    }
+
+    .r-stat strong {
+      display: block;
+      font-size: 1.25rem;
+      color: var(--bg-burgundy);
+    }
+
+    .r-stat span {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Review List */
+    .review-section h3 {
+      color: var(--bg-burgundy);
+      font-size: 1.15rem;
+      margin-bottom: 12px;
+      border-bottom: 1px solid #dccca9;
+      padding-bottom: 6px;
+    }
+
+    .review-item {
+      background: #fffdf8;
+      border: 1px solid #dfd1b4;
+      border-left: 4px solid var(--wrong-border);
+      border-radius: 0 10px 10px 0;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.9rem;
+    }
+
+    .review-item .r-q {
+      font-weight: 600;
+      margin-bottom: 4px;
+      color: var(--ink);
+    }
+
+    .review-item .r-meta {
+      font-size: 0.84rem;
+      color: var(--correct-text);
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .review-item .r-note {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .footer-note {
+      text-align: center;
+      color: rgba(249, 243, 229, 0.55);
+      font-size: 0.78rem;
+      margin-top: 14px;
+    }
+
+    /* Reset History Link Button */
+    .unseen-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin: -10px 0 18px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .link-btn {
+      background: none;
+      border: 1px dashed var(--gold-dark);
+      color: var(--bg-burgundy);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.2s, color 0.2s;
+    }
+
+    .link-btn:hover {
+      background: var(--parchment-dark);
+    }
+
+    /* Subtle Toast Notification */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--bg-burgundy);
+      color: var(--gold-light);
+      border: 1.5px solid var(--gold);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.4);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.28s ease;
+      z-index: 1000;
+      text-align: center;
+      max-width: 92vw;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <main class="app-shell">
+    <header class="header">
+      <div class="header-actions">
+        <button type="button" id="install-app-btn" class="icon-action-btn" style="display: none;" title="Install App" aria-label="Install Scripture Trivia App">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Install App</span>
+        </button>
+        <button type="button" id="fullscreen-btn" class="icon-action-btn" title="Full Screen" aria-label="Toggle Full Screen">
+          <svg id="fs-icon-enter" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <svg id="fs-icon-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display: none;" aria-hidden="true">
+            <polyline points="4 14 10 14 10 20"></polyline>
+            <polyline points="20 10 14 10 14 4"></polyline>
+            <line x1="14" y1="10" x2="21" y2="3"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+          <span id="fs-label">Full Screen</span>
+        </button>
+      </div>
+      <span class="header-ornament">✦ Holy Bible Trivia ✦</span>
+      <h1>Scripture Trivia</h1>
+      <p>King James Version (KJV) &amp; New King James Version (NKJV)</p>
+    </header>
+
+    <div class="content">
+
+      <!-- ==================== START SCREEN ==================== -->
+      <section id="start-screen" class="screen active" aria-label="Game Setup">
+        <div class="stats-ribbon">
+          <div class="stat-pill">📖 Coverage: <span id="coverage-display">66 Books</span></div>
+          <div class="stat-pill">🏆 High Score: <span id="best-score-display">0</span></div>
+          <div class="stat-pill">🔥 Best Streak: <span id="best-streak-display">0</span></div>
+        </div>
+
+        <div class="unseen-row">
+          <span id="unseen-display">✨ Unseen: 0 / 0</span>
+          <button type="button" id="reset-seen-btn" class="link-btn" title="Clear seen question history">Reset Seen History</button>
+        </div>
+
+        <div class="settings-grid">
+          <div class="setting-group setting-full">
+            <label class="group-label" for="category-select">Category / Testament</label>
+            <select id="category-select">
+              <option value="All">All Books (Genesis – Revelation)</option>
+              <option value="Old Testament">Old Testament (39 Books)</option>
+              <option value="New Testament">New Testament (27 Books)</option>
+              <option value="Law / Pentateuch">Law / Pentateuch (Gen – Deut)</option>
+              <option value="History">History (Josh – Esth)</option>
+              <option value="Poetry & Wisdom">Poetry &amp; Wisdom (Job – Song)</option>
+              <option value="Major Prophets">Major Prophets (Isa – Dan)</option>
+              <option value="Minor Prophets">Minor Prophets (Hos – Mal)</option>
+              <option value="Gospels & Acts">Gospels &amp; Acts</option>
+              <option value="Epistles">Epistles (Rom – Jude)</option>
+              <option value="Prophecy / Revelation">Prophecy / Revelation</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label class="group-label">Difficulty</label>
+            <div class="pill-group" id="difficulty-pills">
+              <button type="button" class="pill-btn active" data-value="All">Mixed</button>
+              <button type="button" class="pill-btn" data-value="Easy">Easy</button>
+              <button type="button" class="pill-btn" data-value="Medium">Medium</button>
+              <button type="button" class="pill-btn" data-value="Hard">Hard</button>
+            </div>
+          </div>
+
+          <div class="setting-group">
+            <label class="group-label">Translation Filter</label>
+            <div class="pill-group" id="version-pills">
+              <button type="button" class="pill-btn active" data-value="Both">Both</button>
+              <button type="button" class="pill-btn" data-value="KJV">KJV</button>
+              <button type="button" class="pill-btn" data-value="NKJV">NKJV</button>
+            </div>
+          </div>
+
+          <div class="setting-group setting-full">
+            <label class="group-label">Number of Questions</label>
+            <div class="pill-group" id="count-pills">
+              <button type="button" class="pill-btn active" data-value="10">10</button>
+              <button type="button" class="pill-btn" data-value="20">20</button>
+              <button type="button" class="pill-btn" data-value="30">30</button>
+              <button type="button" class="pill-btn" data-value="50">50</button>
+              <button type="button" class="pill-btn" data-value="66">All 66 Books</button>
+              <button type="button" class="pill-btn" data-value="remaining">All Remaining Unseen</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="toggle-row" style="margin-bottom: 12px;">
+          <div class="toggle-info">
+            <strong>20-Second Countdown Timer</strong>
+            <small>Test your recall under a gentle 20-second limit per question</small>
+          </div>
+          <label class="switch" aria-label="Toggle 20-second timer">
+            <input type="checkbox" id="timer-toggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <div class="toggle-info">
+            <strong>Gentle Sound Chimes</strong>
+            <small>Play a soft Web Audio chime on correct or incorrect answers</small>
+          </div>
+          <label class="switch" aria-label="Toggle sound chimes">
+            <input type="checkbox" id="sound-toggle" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <button type="button" id="start-btn" class="btn btn-primary">Begin Trivia</button>
+      </section>
+
+      <!-- ==================== QUIZ SCREEN ==================== -->
+      <section id="quiz-screen" class="screen" aria-label="Active Quiz">
+        <div class="quiz-hud">
+          <div class="hud-badge">Q <span id="q-current">1</span> / <span id="q-total">10</span></div>
+          <div class="hud-badge">Score: <span id="score-display">0</span></div>
+          <div class="hud-badge" id="streak-badge">🔥 Streak: <span id="streak-display">0</span></div>
+          <div class="hud-badge" id="timer-badge" style="display: none;">⏱ <span id="timer-display">20</span>s</div>
+        </div>
+
+        <div class="progress-track" aria-hidden="true">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+
+        <div class="question-meta">
+          <span class="tag tag-version" id="q-version">KJV</span>
+          <span class="tag tag-cat" id="q-category">Old Testament</span>
+          <span class="tag tag-diff" id="q-difficulty">Easy</span>
+        </div>
+
+        <h2 class="question-text serif" id="question-text">Question loads here...</h2>
+
+        <div class="options-grid" id="options-grid"></div>
+
+        <div class="feedback-box" id="feedback-box" aria-live="polite">
+          <div class="feedback-title">
+            <span id="feedback-heading">Correct!</span>
+            <span class="feedback-ref" id="feedback-ref">Genesis 1:1</span>
+          </div>
+          <p class="feedback-text" id="feedback-text"></p>
+        </div>
+
+        <button type="button" id="next-btn" class="btn btn-primary" style="display: none;">Next Question →</button>
+        <p class="shortcut-hint">Shortcuts: Press <strong>1–4</strong> or <strong>A–D</strong> to answer, <strong>Enter</strong> or <strong>Space</strong> for next question.</p>
+      </section>
+
+      <!-- ==================== RESULTS SCREEN ==================== -->
+      <section id="results-screen" class="screen" aria-label="Quiz Results">
+        <div class="results-hero">
+          <span class="rank-badge" id="rank-badge">Faithful Berean</span>
+          <h2 class="serif" id="results-title">Well Done!</h2>
+          <div class="score-circle" id="final-score">0 / 10</div>
+          <p class="score-sub" id="final-percent">0% Accuracy</p>
+
+          <div class="results-stats">
+            <div class="r-stat">
+              <strong id="final-points">0</strong>
+              <span>Total Points</span>
+            </div>
+            <div class="r-stat">
+              <strong id="final-streak">0</strong>
+              <span>Best Streak</span>
+            </div>
+            <div class="r-stat">
+              <strong id="final-missed-count">0</strong>
+              <span>Missed</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="review-section" id="review-section">
+          <h3 class="serif">Review Missed Questions</h3>
+          <div id="review-list"></div>
+        </div>
+
+        <div class="btn-row">
+          <button type="button" id="play-again-btn" class="btn btn-primary">Play Again</button>
+          <button type="button" id="settings-btn" class="btn btn-secondary">Change Settings</button>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <p class="footer-note">Scripture Trivia • KJV &amp; NKJV Study Edition • Progress saved locally</p>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    // =========================================================================
+    // COMPACT QUESTION BANK (220+ UNIQUE KJV/NKJV QUESTIONS ACROSS ALL 66 BOOKS)
+    // Format: [book, testament, category, difficulty, version, question, [A,B,C,D], correctIndex, ref, explanation]
+    // =========================================================================
+    const RAW_QUESTIONS = [
+      // --- LAW / PENTATEUCH (Genesis – Deuteronomy) ---
+      ["Genesis","OT","Law / Pentateuch","Easy","KJV","What did God create on the very first day of Creation?",["Sun and Moon","Light","Dry Land","Living Creatures"],1,"Genesis 1:3-5","God called forth light and divided it from darkness on day one."],
+      ["Genesis","OT","Law / Pentateuch","Easy","NKJV","Who built an ark to survive the great flood?",["Abraham","Noah","Isaac","Jacob"],1,"Genesis 6:14-22","Noah obeyed God's instructions to build the ark for his family and the animals."],
+      ["Genesis","OT","Law / Pentateuch","Easy","KJV","What did God give Noah as a token of His covenant never again to flood the whole earth?",["A cedar tree","A rainbow","A pillar of stone","An olive branch"],1,"Genesis 9:13","God set His bow in the cloud as a sign of His everlasting covenant."],
+      ["Genesis","OT","Law / Pentateuch","Medium","NKJV","Which of Jacob's sons was given a tunic of many colors and sold into Egypt?",["Reuben","Judah","Joseph","Benjamin"],2,"Genesis 37:3,28","Joseph's jealous brothers sold him to Ishmaelite traders bound for Egypt."],
+      ["Genesis","OT","Law / Pentateuch","Medium","KJV","What was Jacob's name changed to after he wrestled with the angel at Peniel?",["Israel","Ephraim","Judah","Bethel"],0,"Genesis 32:28","He was called Israel, meaning he had struggled with God and prevailed."],
+      ["Genesis","OT","Law / Pentateuch","Medium","NKJV","In what plain did people try to build a tower reaching to the heavens?",["Sodom","Shinar","Moab","Hebron"],1,"Genesis 11:2-9","In the land of Shinar, God confused their language at the Tower of Babel."],
+      ["Genesis","OT","Law / Pentateuch","Hard","KJV","How many years did Methuselah live, making him the oldest man recorded in Scripture?",["777","895","969","999"],2,"Genesis 5:27","All the days of Methuselah were nine hundred sixty and nine years."],
+      ["Genesis","OT","Law / Pentateuch","Hard","NKJV","Who was the king of Salem and priest of God Most High who blessed Abraham?",["Abimelech","Melchizedek","Pharaoh","Lot"],1,"Genesis 14:18-19","Melchizedek brought out bread and wine and blessed Abram."],
+      ["Exodus","OT","Law / Pentateuch","Easy","KJV","Which sea did God part so that Israel could cross on dry ground?",["Mediterranean Sea","Dead Sea","Sea of Galilee","Red Sea"],3,"Exodus 14:21-22","Moses stretched out his hand and the Lord drove back the Red Sea."],
+      ["Exodus","OT","Law / Pentateuch","Easy","NKJV","On which mountain did Moses receive the Ten Commandments?",["Mount Carmel","Mount Sinai","Mount Nebo","Mount Zion"],1,"Exodus 19:20; 20:1","The Lord descended upon Mount Sinai and delivered the Law."],
+      ["Exodus","OT","Law / Pentateuch","Easy","KJV","What bread-like food did God rain down from heaven for Israel in the wilderness?",["Quail","Manna","Figs","Barley"],1,"Exodus 16:4,31","The Israelites called it manna; it tasted like wafers made with honey."],
+      ["Exodus","OT","Law / Pentateuch","Medium","NKJV","How many plagues did God bring upon Egypt before Pharaoh let Israel go?",["Seven","Ten","Twelve","Three"],1,"Exodus 7–12","Ten plagues humbled Egypt's gods, culminating in the Passover."],
+      ["Exodus","OT","Law / Pentateuch","Medium","KJV","Who was Moses' brother who served as his spokesman before Pharaoh?",["Joshua","Aaron","Caleb","Hur"],1,"Exodus 4:14-16","Aaron spoke fluently on Moses' behalf and became the first high priest."],
+      ["Exodus","OT","Law / Pentateuch","Hard","NKJV","Who was the chief craftsman filled with the Spirit of God to build the tabernacle?",["Bezalel","Oholiab","Ithamar","Eleazar"],0,"Exodus 31:2-5","Bezalel of the tribe of Judah was gifted in artistic design and metalwork."],
+      ["Leviticus","OT","Law / Pentateuch","Medium","NKJV","Which book contains the command to 'love your neighbor as yourself'?",["Exodus","Leviticus","Numbers","Deuteronomy"],1,"Leviticus 19:18","Leviticus 19:18 laid the foundation for Jesus' second great commandment."],
+      ["Leviticus","OT","Law / Pentateuch","Medium","KJV","What annual day in Leviticus 16 was set apart for the high priest to enter the Most Holy Place?",["Passover","Pentecost","Day of Atonement","Feast of Tabernacles"],2,"Leviticus 16:29-34","On Yom Kippur, atonement was made for the sanctuary and the people."],
+      ["Leviticus","OT","Law / Pentateuch","Hard","NKJV","Every fiftieth year, when debts were forgiven and land returned to families, was called what?",["Year of Rest","Year of Jubilee","Year of Peace","Year of Renewal"],1,"Leviticus 25:10","Liberty was proclaimed throughout all the land in the Year of Jubilee."],
+      ["Numbers","OT","Law / Pentateuch","Medium","KJV","How many spies did Moses send to search out the land of Canaan?",["Seven","Ten","Twelve","Forty"],2,"Numbers 13:2-3","One leader from each of the twelve tribes was sent into Canaan."],
+      ["Numbers","OT","Law / Pentateuch","Easy","NKJV","Which two spies brought back a faithful report encouraging Israel to trust God and enter Canaan?",["Joshua and Caleb","Aaron and Hur","Moses and Miriam","Phinehas and Eleazar"],0,"Numbers 14:6-9","Only Joshua and Caleb believed God would give them the land."],
+      ["Numbers","OT","Law / Pentateuch","Medium","KJV","Whose donkey miraculously spoke after seeing the Angel of the Lord in the road?",["Balak","Balaam","Korath","Eldad"],1,"Numbers 22:28-30","The Lord opened the mouth of Balaam's donkey to rebuke him."],
+      ["Numbers","OT","Law / Pentateuch","Hard","NKJV","What did Moses lift up on a pole in the wilderness to heal those bitten by fiery serpents?",["A wooden staff","A bronze serpent","A golden lamb","An olive branch"],1,"Numbers 21:8-9","Whoever looked upon the bronze serpent lived—a foreshadowing of Christ."],
+      ["Deuteronomy","OT","Law / Pentateuch","Easy","NKJV","On what mountain did Moses view the Promised Land before he died?",["Mount Sinai","Mount Carmel","Mount Nebo","Mount Horeb"],2,"Deuteronomy 34:1-5","The Lord showed Moses all the land from the top of Mount Nebo."],
+      ["Deuteronomy","OT","Law / Pentateuch","Medium","KJV","Which famous declaration in Deuteronomy 6:4 begins 'Hear, O Israel: The Lord our God is one Lord'?",["The Beatitudes","The Shema","The Decalogue","The Blessing"],1,"Deuteronomy 6:4-5","Known as the Shema, it calls Israel to love God with all their heart."],
+      ["Deuteronomy","OT","Law / Pentateuch","Hard","NKJV","Who buried Moses in a valley in the land of Moab?",["Joshua","Aaron","The Lord Himself","Caleb"],2,"Deuteronomy 34:5-6","God buried Moses, and no one knows his grave to this day."],
+
+      // --- HISTORY (Joshua – Esther) ---
+      ["Joshua","OT","History","Easy","KJV","Who declared, 'As for me and my house, we will serve the Lord'?",["Moses","Joshua","Samuel","Caleb"],1,"Joshua 24:15","Joshua challenged Israel at Shechem to choose whom they would serve."],
+      ["Joshua","OT","History","Easy","NKJV","How many times did Israel march around Jericho on the seventh day?",["Once","Three times","Seven times","Twelve times"],2,"Joshua 6:4,15","On the seventh day they marched seven times, blew trumpets, and the walls fell."],
+      ["Joshua","OT","History","Medium","KJV","Which woman of Jericho hid the two Israelite spies and hung a scarlet cord from her window?",["Ruth","Rahab","Deborah","Jael"],1,"Joshua 2:1-21","Rahab's faith saved her household and placed her in the lineage of Christ."],
+      ["Joshua","OT","History","Hard","NKJV","At what battle did Joshua pray for the sun and moon to stand still?",["Ai","Gibeon","Hazor","Bethel"],1,"Joshua 10:12-13","The sun stood still in the midst of heaven while Israel defeated the Amorites."],
+      ["Judges","OT","History","Medium","NKJV","Which judge defeated the Midianites with only 300 men carrying trumpets and torches?",["Samson","Gideon","Deborah","Jephthah"],1,"Judges 7:7,16","God reduced Gideon's army to 300 so Israel would credit the Lord alone."],
+      ["Judges","OT","History","Easy","KJV","Who was the extraordinarily strong judge betrayed by Delilah?",["Gideon","Samson","Barak","Ehud"],1,"Judges 16:4-20","Samson's secret lay in his uncut hair as a Nazirite dedicated to God."],
+      ["Judges","OT","History","Medium","NKJV","Who was the female prophetess and judge who led Israel alongside Barak?",["Miriam","Deborah","Huldah","Hannah"],1,"Judges 4:4-9","Deborah held court under a palm tree and rallied Israel to victory."],
+      ["Judges","OT","History","Hard","KJV","Which left-handed judge delivered Israel from Eglon, king of Moab?",["Othniel","Ehud","Shamgar","Tola"],1,"Judges 3:15-21","Ehud was a Benjamite judge who used a concealed double-edged dagger."],
+      ["Ruth","OT","History","Easy","KJV","Who vowed to Naomi, 'Whither thou goest, I will go... thy God my God'?",["Orpah","Ruth","Esther","Deborah"],1,"Ruth 1:16","Ruth's loyalty led her to Bethlehem and into King David's ancestry."],
+      ["Ruth","OT","History","Medium","NKJV","What was the name of the kinsman-redeemer who married Ruth?",["Elimelech","Boaz","Mahlon","Jesse"],1,"Ruth 4:9-13","Boaz honored Ruth and redeemed Naomi's family property."],
+      ["Ruth","OT","History","Hard","KJV","Who was the son born to Boaz and Ruth who became the grandfather of King David?",["Jesse","Obed","Salmon","Perez"],1,"Ruth 4:17","Obed was the father of Jesse, who was the father of David."],
+      ["1 Samuel","OT","History","Easy","NKJV","Who was the young shepherd who defeated Goliath with a sling and a stone?",["Samuel","David","Jonathan","Saul"],1,"1 Samuel 17:49-50","David declared that the battle is the Lord's and felled the giant."],
+      ["1 Samuel","OT","History","Easy","KJV","Who was the first king anointed over Israel?",["David","Saul","Solomon","Samuel"],1,"1 Samuel 10:1","Saul, son of Kish from the tribe of Benjamin, was Israel's first king."],
+      ["1 Samuel","OT","History","Medium","NKJV","Whose mother prayed silently in the tabernacle for a son and dedicated him to the Lord?",["Eli","Samuel","David","Jonathan"],1,"1 Samuel 1:11-28","Hannah wept and prayed, and God blessed her with the prophet Samuel."],
+      ["1 Samuel","OT","History","Medium","KJV","Who was David's loyal best friend, the son of King Saul?",["Abner","Jonathan","Joab","Absalom"],1,"1 Samuel 18:1-4","Jonathan's soul was knit to David's, and he protected David from Saul."],
+      ["2 Samuel","OT","History","Medium","KJV","Which prophet confronted David with the parable of the poor man's ewe lamb?",["Samuel","Gad","Nathan","Elijah"],2,"2 Samuel 12:1-7","Nathan bravely told King David, 'Thou art the man.'"],
+      ["2 Samuel","OT","History","Medium","NKJV","Which rebellious son of David had his long hair caught in a terebinth tree?",["Solomon","Absalom","Adonijah","Amnon"],1,"2 Samuel 18:9","Absalom died after leading a revolt against his father's throne."],
+      ["2 Samuel","OT","History","Hard","KJV","Which disabled son of Jonathan did David honor by inviting him to eat at the king's table?",["Mephibosheth","Barzillai","Ishbosheth","Ziba"],0,"2 Samuel 9:7-13","David showed kindness to Mephibosheth for Jonathan's sake."],
+      ["1 Kings","OT","History","Easy","NKJV","What did young King Solomon ask God for when offered anything he wished?",["Great riches","Long life","An understanding heart (wisdom)","Victory over enemies"],2,"1 Kings 3:9-12","God was pleased with Solomon's request for wisdom and added riches too."],
+      ["1 Kings","OT","History","Medium","KJV","Which prophet challenged 450 prophets of Baal on Mount Carmel?",["Elisha","Elijah","Isaiah","Micaiah"],1,"1 Kings 18:19-39","Fire from the Lord consumed Elijah's water-soaked sacrifice."],
+      ["1 Kings","OT","History","Medium","NKJV","Which birds fed Elijah bread and meat by the Brook Cherith?",["Doves","Ravens","Eagles","Sparrows"],1,"1 Kings 17:4-6","Ravens delivered food to Elijah every morning and evening."],
+      ["1 Kings","OT","History","Hard","KJV","After Solomon's death, the kingdom divided into Israel and Judah under which two rulers?",["Jeroboam and Rehoboam","Ahab and Asa","Jehu and Joash","Omri and Jehoshaphat"],0,"1 Kings 12:16-20","Rehoboam ruled Judah in the south; Jeroboam led the ten northern tribes."],
+      ["2 Kings","OT","History","Medium","KJV","How many times did Elisha tell Naaman to dip in the Jordan River to be cleansed?",["Three","Five","Seven","Twelve"],2,"2 Kings 5:10-14","Naaman obeyed, dipped seven times, and his leprosy vanished."],
+      ["2 Kings","OT","History","Easy","NKJV","How was the prophet Elijah taken up into heaven?",["In a whirlwind with a chariot of fire","In a boat","On a white horse","Through a golden gate"],0,"2 Kings 2:11","A chariot and horses of fire separated Elijah and Elisha."],
+      ["2 Kings","OT","History","Hard","KJV","Which boy king of Judah began to reign at only eight years old and restored the Book of the Law?",["Hezekiah","Josiah","Manasseh","Joash"],1,"2 Kings 22:1-13","Josiah tore his clothes in repentance when the Law was found in the temple."],
+      ["1 Chronicles","OT","History","Hard","NKJV","Which man prayed that God would bless him and enlarge his territory?",["Jabez","Othniel","Hur","Caleb"],0,"1 Chronicles 4:10","God granted the sincere prayer of Jabez."],
+      ["1 Chronicles","OT","History","Medium","KJV","Why was King David told he could not build the permanent temple?",["He lacked gold","He was a man of war who shed blood","He was too old","Solomon refused"],1,"1 Chronicles 22:8; 28:3","God chose David's son Solomon, a man of peace, to build His house."],
+      ["2 Chronicles","OT","History","Easy","KJV","Which queen came to test King Solomon with hard questions?",["Queen of Sheba","Queen Esther","Queen Vashti","Queen Jezebel"],0,"2 Chronicles 9:1-6","She declared that the half of Solomon's wisdom had not been told her."],
+      ["2 Chronicles","OT","History","Medium","NKJV","Which verse promises that if God's people humble themselves and pray, He will heal their land?",["2 Chronicles 1:10","2 Chronicles 7:14","2 Chronicles 20:15","2 Chronicles 36:23"],1,"2 Chronicles 7:14","Spoken at the dedication of Solomon's temple."],
+      ["2 Chronicles","OT","History","Hard","KJV","Which king of Judah put singers in front of his army praising the Lord?",["Uzziah","Jehoshaphat","Ahaz","Amaziah"],1,"2 Chronicles 20:21-22","As they sang, the Lord set ambushes against their enemies."],
+      ["Ezra","OT","History","Medium","NKJV","Which Persian king issued the decree allowing exiles to return and rebuild the temple?",["Darius","Cyrus","Artaxerxes","Xerxes"],1,"Ezra 1:1-3","Cyrus fulfilled prophecy by sending the Jews back to Jerusalem."],
+      ["Ezra","OT","History","Hard","KJV","What was Ezra's primary occupation and devotion?",["A stone mason","A ready scribe in the Law of Moses","A royal cupbearer","A prophet in Babylon"],1,"Ezra 7:6,10","Ezra prepared his heart to seek, do, and teach the Law of the Lord."],
+      ["Nehemiah","OT","History","Hard","NKJV","How many days did it take Nehemiah and the people to rebuild Jerusalem's wall?",["40 days","52 days","70 days","120 days"],1,"Nehemiah 6:15","The wall was completed in fifty-two days despite opposition."],
+      ["Nehemiah","OT","History","Medium","KJV","What office did Nehemiah hold in the court of King Artaxerxes?",["Chief baker","Cupbearer","Treasurer","General"],1,"Nehemiah 1:11; 2:1","As cupbearer, Nehemiah had trusted access to the king."],
+      ["Esther","OT","History","Easy","KJV","Who told Esther she may have come to the kingdom 'for such a time as this'?",["Haman","Mordecai","Nehemiah","Ezra"],1,"Esther 4:14","Mordecai urged Queen Esther to intercede for her people."],
+      ["Esther","OT","History","Medium","NKJV","Which wicked official plotted to destroy all the Jews in Persia?",["Sanballat","Haman","Tobiah","Memucan"],1,"Esther 3:5-6; 7:10","Haman was hanged on the very gallows he built for Mordecai."],
+
+      // --- POETRY & WISDOM (Job – Song of Solomon) ---
+      ["Job","OT","Poetry & Wisdom","Easy","KJV","In what land did the righteous man Job live?",["Uz","Moab","Midian","Canaan"],0,"Job 1:1","Job was blameless and upright, fearing God and shunning evil."],
+      ["Job","OT","Poetry & Wisdom","Medium","NKJV","Which classic confession of hope did Job declare in Job 19:25?",["I know that my Redeemer lives","The Lord is my light","All is vanity","Joy comes in the morning"],0,"Job 19:25","Even in deep suffering, Job trusted in his living Redeemer."],
+      ["Job","OT","Poetry & Wisdom","Hard","KJV","How did God answer Job near the end of the book?",["Through a dream","Out of the whirlwind","Through a prophet","In a tablet of stone"],1,"Job 38:1","The Lord spoke out of the whirlwind, revealing His majesty in creation."],
+      ["Psalms","OT","Poetry & Wisdom","Easy","KJV","Which famous Psalm begins, 'The Lord is my shepherd; I shall not want'?",["Psalm 1","Psalm 23","Psalm 91","Psalm 121"],1,"Psalm 23:1","David's beloved psalm celebrates the Shepherd's care and guidance."],
+      ["Psalms","OT","Poetry & Wisdom","Easy","NKJV","Which chapter is the longest in the entire Bible, celebrating God's Word?",["Psalm 51","Psalm 90","Psalm 119","Psalm 150"],2,"Psalm 119","Psalm 119 has 176 verses arranged as a Hebrew acrostic poem."],
+      ["Psalms","OT","Poetry & Wisdom","Medium","KJV","According to Psalm 119:105, God's Word is a lamp unto my feet and what else?",["A shield to my heart","A light unto my path","A crown on my head","A rock for my soul"],1,"Psalm 119:105","Scripture illuminates each step ahead."],
+      ["Psalms","OT","Poetry & Wisdom","Medium","NKJV","Which Psalm is David's heartfelt prayer of repentance saying, 'Create in me a clean heart, O God'?",["Psalm 27","Psalm 34","Psalm 51","Psalm 103"],2,"Psalm 51:10","Written after Nathan confronted David about his sin."],
+      ["Psalms","OT","Poetry & Wisdom","Hard","KJV","Which Psalm is traditionally attributed to Moses?",["Psalm 90","Psalm 100","Psalm 139","Psalm 145"],0,"Psalm 90 (Title)","Titled 'A Prayer of Moses the man of God,' reflecting on God's eternity."],
+      ["Proverbs","OT","Poetry & Wisdom","Easy","NKJV","According to Proverbs 1:7, what is the beginning of knowledge?",["Hard work","Wealth","The fear of the Lord","Silence"],2,"Proverbs 1:7","Reverent awe for God is the foundation of wisdom."],
+      ["Proverbs","OT","Poetry & Wisdom","Easy","KJV","According to Proverbs 3:5, we should trust in the Lord with all our heart and lean not unto what?",["Other kings","Our own understanding","Earthly gold","Old traditions"],1,"Proverbs 3:5-6","He promises to direct the paths of those who acknowledge Him."],
+      ["Proverbs","OT","Poetry & Wisdom","Medium","NKJV","According to Proverbs 15:1, what turns away wrath?",["A stern rebuke","A soft answer","Silence alone","A generous bribe"],1,"Proverbs 15:1","Gentle words diffuse anger, whereas harsh words stir up strife."],
+      ["Proverbs","OT","Poetry & Wisdom","Medium","KJV","In Proverbs 31, the price of a virtuous woman is far above what?",["Silver","Gold","Rubies","Pearls"],2,"Proverbs 31:10","Her worth cannot be measured in earthly jewels."],
+      ["Ecclesiastes","OT","Poetry & Wisdom","Easy","KJV","According to Ecclesiastes 3:1, to everything there is a season, and a what to every purpose?",["A price","A time","A reward","A lesson"],1,"Ecclesiastes 3:1","Life moves through God-ordained seasons."],
+      ["Ecclesiastes","OT","Poetry & Wisdom","Medium","NKJV","What phrase does the Preacher repeat throughout Ecclesiastes to describe life apart from God?",["Striving after wealth","Vanity of vanities","Dust to dust","Joy in sorrow"],1,"Ecclesiastes 1:2","All is vanity without eternal purpose in God."],
+      ["Ecclesiastes","OT","Poetry & Wisdom","Hard","KJV","What is the conclusion of the whole matter in Ecclesiastes 12:13?",["Gather wisdom and gold","Fear God, and keep his commandments","Live in solitude","Travel the earth"],1,"Ecclesiastes 12:13","This is the whole duty of man."],
+      ["Song of Solomon","OT","Poetry & Wisdom","Medium","NKJV","In Song of Solomon 2:1, the Shulamite compares herself to the rose of Sharon and what else?",["Lily of the valleys","Cedar of Lebanon","Palm of Jericho","Vine of Engedi"],1,"Song of Solomon 2:1","Poetic imagery celebrating faithful love."],
+      ["Song of Solomon","OT","Poetry & Wisdom","Hard","KJV","According to Song of Solomon 8:7, what can many waters not quench?",["Fire","Love","Wisdom","Pride"],1,"Song of Solomon 8:7","True love cannot be extinguished or bought with wealth."],
+
+      // --- MAJOR PROPHETS (Isaiah – Daniel) ---
+      ["Isaiah","OT","Major Prophets","Easy","KJV","Which prophet responded to God's call with, 'Here am I; send me'?",["Jeremiah","Ezekiel","Isaiah","Daniel"],2,"Isaiah 6:8","Isaiah saw the Lord high and lifted up in the temple."],
+      ["Isaiah","OT","Major Prophets","Easy","NKJV","According to Isaiah 40:31, those who wait on the Lord shall mount up with wings like what?",["Doves","Eagles","Hawks","Swans"],1,"Isaiah 40:31","They shall run and not be weary, walk and not faint."],
+      ["Isaiah","OT","Major Prophets","Medium","KJV","Which chapter of Isaiah vividly prophesies the Suffering Servant pierced for our transgressions?",["Isaiah 40","Isaiah 53","Isaiah 61","Isaiah 12"],1,"Isaiah 53:5","He was wounded for our transgressions and bruised for our iniquities."],
+      ["Isaiah","OT","Major Prophets","Medium","NKJV","In Isaiah 9:6, the promised child is called Wonderful, Counselor, Mighty God, Everlasting Father, and what?",["King of Kings","Prince of Peace","Bright Morning Star","Lion of Judah"],1,"Isaiah 9:6","A glorious messianic prophecy fulfilled in Jesus Christ."],
+      ["Jeremiah","OT","Major Prophets","Medium","NKJV","To whose house did God send Jeremiah to watch clay shaped on a wheel?",["The baker","The potter","The silversmith","The carpenter"],1,"Jeremiah 18:2-6","God showed His sovereign power to reshape nations like clay."],
+      ["Jeremiah","OT","Major Prophets","Easy","KJV","What promise does God give in Jeremiah 29:11 regarding His thoughts toward His people?",["Thoughts of peace, not of evil","Thoughts of swift judgment","Thoughts of wealth","Thoughts of solitude"],0,"Jeremiah 29:11","To give them an expected end (a future and a hope)."],
+      ["Jeremiah","OT","Major Prophets","Hard","NKJV","Who was the faithful scribe who wrote down Jeremiah's prophecies on a scroll?",["Gedaliah","Baruch","Zedekiah","Pashhur"],1,"Jeremiah 36:4","Baruch wrote from Jeremiah's mouth as the Lord commanded."],
+      ["Lamentations","OT","Major Prophets","Medium","KJV","According to Lamentations 3:22-23, what is new every morning?",["The Lord's mercies and compassions","The sun and rain","The harvest","The law"],0,"Lamentations 3:22-23","Great is His faithfulness, even in seasons of grief."],
+      ["Lamentations","OT","Major Prophets","Hard","NKJV","Which fallen city's destruction does the Book of Lamentations mourn?",["Samaria","Jerusalem","Nineveh","Babylon"],1,"Lamentations 1:1","Jeremiah wept over Jerusalem after the Babylonian siege."],
+      ["Ezekiel","OT","Major Prophets","Easy","NKJV","What did God show Ezekiel in a valley that later came back to life?",["Withered trees","Dry bones","Empty jars","Broken stones"],1,"Ezekiel 37:1-5","A symbol of God restoring life and hope to Israel."],
+      ["Ezekiel","OT","Major Prophets","Medium","KJV","In Ezekiel 36:26, God promised to take away the stony heart and give His people what?",["A heart of gold","A heart of flesh","A mind of iron","A crown of life"],1,"Ezekiel 36:26","God promised inward spiritual renewal by His Spirit."],
+      ["Ezekiel","OT","Major Prophets","Hard","NKJV","By which river in Babylon did Ezekiel receive his opening visions of God's glory?",["River Chebar","River Jordan","River Nile","River Hiddekel"],0,"Ezekiel 1:1","The heavens opened while Ezekiel was among the captives by the River Chebar."],
+      ["Daniel","OT","Major Prophets","Easy","NKJV","Into what were Daniel's three friends thrown for refusing to bow to the golden image?",["A lions' den","A fiery furnace","A deep well","A dark dungeon"],1,"Daniel 3:19-25","Shadrach, Meshach, and Abed-Nego walked unharmed with a fourth figure like the Son of God."],
+      ["Daniel","OT","Major Prophets","Easy","KJV","Who shut the lions' mouths when Daniel was cast into the den?",["King Darius","God's angel","Daniel's friends","The guards"],1,"Daniel 6:22","Daniel was found unhurt because he trusted in his God."],
+      ["Daniel","OT","Major Prophets","Medium","KJV","Which ruler saw the handwriting on the wall during a great feast?",["Belshazzar","Nebuchadnezzar","Darius","Cyrus"],0,"Daniel 5:1-5","Daniel interpreted the writing: Mene, Mene, Tekel, Upharsin."],
+
+      // --- MINOR PROPHETS (Hosea – Malachi) ---
+      ["Hosea","OT","Minor Prophets","Hard","NKJV","What was the name of Hosea's unfaithful wife?",["Gomer","Rahab","Tamar","Delilah"],0,"Hosea 1:2-3","Hosea's steadfast love pictured God's covenant faithfulness."],
+      ["Hosea","OT","Minor Prophets","Medium","KJV","According to Hosea 4:6, God's people are destroyed for lack of what?",["Armies","Knowledge","Bread","Silver"],1,"Hosea 4:6","Rejecting God's truth leads a nation astray."],
+      ["Joel","OT","Minor Prophets","Medium","KJV","Which prophet foretold God pouring out His Spirit on all flesh?",["Amos","Joel","Micah","Haggai"],1,"Joel 2:28","Peter quoted Joel 2 on the Day of Pentecost in Acts 2."],
+      ["Joel","OT","Minor Prophets","Hard","NKJV","What promise does God give in Joel 2:25 after the devastating locust plague?",["I will restore the years the locust has eaten","I will send more rain next decade","Build a new wall","Move to Egypt"],0,"Joel 2:25","God promises gracious restoration to the repentant."],
+      ["Amos","OT","Minor Prophets","Hard","NKJV","What was Amos's occupation before God called him to prophesy?",["Priest","Shepherd and tender of sycamore fruit","Fisherman","Tax collector"],1,"Amos 7:14","Amos was called from the flocks of Tekoa."],
+      ["Amos","OT","Minor Prophets","Medium","KJV","In Amos 5:24, what should run down as waters and righteousness as a mighty stream?",["Peace","Judgment (Justice)","Mercy","Praise"],1,"Amos 5:24","God desires genuine justice over empty ritual."],
+      ["Obadiah","OT","Minor Prophets","Hard","KJV","Against which neighboring nation is the one-chapter book of Obadiah directed?",["Edom","Moab","Ammon","Assyria"],0,"Obadiah 1:1-4","Edom, descended from Esau, was rebuked for pride and cruelty."],
+      ["Jonah","OT","Minor Prophets","Easy","KJV","To which great city did God command Jonah to preach repentance?",["Babylon","Nineveh","Damascus","Tarshish"],1,"Jonah 1:2; 3:2-5","After Jonah preached, the people of Nineveh repented."],
+      ["Jonah","OT","Minor Prophets","Easy","NKJV","How many days and nights was Jonah in the belly of the great fish?",["Two","Three","Seven","Forty"],1,"Jonah 1:17","Jesus later pointed to Jonah as a sign of His resurrection."],
+      ["Micah","OT","Minor Prophets","Medium","NKJV","Which town was prophesied in Micah 5:2 to be the Messiah's birthplace?",["Nazareth","Bethlehem Ephrathah","Hebron","Shiloh"],1,"Micah 5:2","Out of Bethlehem would come the eternal Ruler in Israel."],
+      ["Micah","OT","Minor Prophets","Medium","KJV","According to Micah 6:8, God requires us to do justly, love mercy, and what else?",["Offer many rams","Walk humbly with thy God","Give away all wealth","Fast every week"],1,"Micah 6:8","One of the clearest summaries of godly living in the Old Testament."],
+      ["Nahum","OT","Minor Prophets","Hard","KJV","Which Assyrian capital did Nahum prophesy would fall?",["Nineveh","Tyre","Sidon","Samaria"],0,"Nahum 1:1; 3:7","A century after Jonah, Nineveh returned to wickedness and fell."],
+      ["Habakkuk","OT","Minor Prophets","Medium","NKJV","Which statement from Habakkuk 2:4 is quoted three times in the New Testament?",["The just shall live by his faith","God is love","Pray without ceasing","The Lord is my light"],0,"Habakkuk 2:4","Foundational to Romans, Galatians, and Hebrews."],
+      ["Zephaniah","OT","Minor Prophets","Hard","NKJV","In Zephaniah 3:17, what will the Lord do over His redeemed people?",["Rejoice with singing","Build a wall","Send a rainbow","Crown them with gold"],0,"Zephaniah 3:17","He will quiet them with His love and rejoice with singing."],
+      ["Haggai","OT","Minor Prophets","Medium","KJV","What did Haggai urge the returned exiles to rebuild?",["The palace","The temple (house of the Lord)","The marketplace","The harbor"],1,"Haggai 1:4,8","He urged them to prioritize God's house over their own paneled homes."],
+      ["Zechariah","OT","Minor Prophets","Medium","NKJV","According to Zechariah 9:9, how would the coming King ride into Jerusalem?",["On a war horse","In a golden chariot","On a donkey, a colt","On a camel"],2,"Zechariah 9:9","Fulfilled on Palm Sunday during Jesus' triumphal entry."],
+      ["Zechariah","OT","Minor Prophets","Medium","KJV","According to Zechariah 4:6, 'Not by might, nor by power, but by' what?",["My wisdom","My Spirit","Thy faith","Thy sword"],1,"Zechariah 4:6","God's work is accomplished through His Spirit."],
+      ["Malachi","OT","Minor Prophets","Easy","KJV","Malachi 3:8 asks, 'Will a man rob God?' regarding what?",["Sabbath rest","Tithes and offerings","Sacrificial lambs","Prayers"],1,"Malachi 3:8-10","God invited His people to honor Him faithfully in giving."],
+      ["Malachi","OT","Minor Prophets","Hard","NKJV","Which prophet did Malachi promise would be sent before the great and dreadful day of the Lord?",["Moses","Elijah","Samuel","Elisha"],1,"Malachi 4:5","Jesus affirmed this was fulfilled in the spirit and power of John the Baptist."],
+
+      // --- GOSPELS & ACTS (Matthew – Acts) ---
+      ["Matthew","NT","Gospels & Acts","Easy","KJV","In which town was Jesus Christ born?",["Nazareth","Jerusalem","Bethlehem","Capernaum"],2,"Matthew 2:1","Jesus was born in Bethlehem of Judea in the days of King Herod."],
+      ["Matthew","NT","Gospels & Acts","Easy","NKJV","In the Sermon on the Mount, Jesus says blessed are the peacemakers, for they shall be called what?",["Kings of the earth","Sons of God","Prophets of peace","Light of the world"],1,"Matthew 5:9","One of the Beatitudes opening the Sermon on the Mount."],
+      ["Matthew","NT","Gospels & Acts","Easy","KJV","What gifts did the Wise Men bring to the young child Jesus?",["Silver, silk, and oil","Gold, frankincense, and myrrh","Rubies, cedar, and wine","Pearls, linen, and honey"],1,"Matthew 2:11","Treasures befitting a King, Priest, and suffering Savior."],
+      ["Matthew","NT","Gospels & Acts","Medium","NKJV","How many times did Jesus tell Peter to forgive a brother who sins against him?",["Seven times","Seventy times seven","Twelve times","Three times"],1,"Matthew 18:21-22","Teaching a spirit of limitless, gracious forgiveness."],
+      ["Matthew","NT","Gospels & Acts","Medium","KJV","In Matthew 28:19, the Great Commission commands disciples to go and teach (make disciples of) whom?",["Only Israel","All nations","Only priests","Only Rome"],1,"Matthew 28:19-20","With Jesus' promise: 'I am with you alway, even unto the end of the world.'"],
+      ["Mark","NT","Gospels & Acts","Medium","NKJV","How did four friends bring a paralyzed man to Jesus when the house was packed?",["Through a tunnel","Through an opening in the roof","Over a garden wall","At midnight"],1,"Mark 2:3-5","Seeing their faith, Jesus forgave the man's sins and healed him."],
+      ["Mark","NT","Gospels & Acts","Easy","KJV","Which storm did Jesus calm on the Sea of Galilee with the words, 'Peace, be still'?",["A desert sandstorm","A great storm of wind and waves","An earthquake","A hailstorm"],1,"Mark 4:37-39","Even the wind and the sea obeyed Him."],
+      ["Mark","NT","Gospels & Acts","Hard","NKJV","What was the name of the blind beggar in Jericho whom Jesus healed?",["Lazarus","Bartimaeus","Malchus","Jairus"],1,"Mark 10:46-52","Bartimaeus cried out, 'Jesus, Son of David, have mercy on me!'"],
+      ["Luke","NT","Gospels & Acts","Easy","NKJV","Which tax collector climbed a sycamore tree to see Jesus?",["Matthew","Zacchaeus","Bartimaeus","Nicodemus"],1,"Luke 19:2-4","Jesus invited Himself to dine at Zacchaeus's house that very day."],
+      ["Luke","NT","Gospels & Acts","Easy","KJV","In the parable of the Good Samaritan, which two men passed by the beaten traveler first?",["A king and a soldier","A priest and a Levite","A farmer and a merchant","A scribe and a fisherman"],1,"Luke 10:31-32","It was the Samaritan who showed compassion and cared for him."],
+      ["Luke","NT","Gospels & Acts","Medium","NKJV","What was the occupation of Luke, the author of the third Gospel and Acts?",["Fisherman","Physician (Doctor)","Tentmaker","Tax collector"],1,"Colossians 4:14; Luke 1:3","Paul calls him 'Luke the beloved physician.'"],
+      ["Luke","NT","Gospels & Acts","Medium","KJV","On the road to which village did the risen Jesus walk with two disciples?",["Bethany","Emmaus","Cana","Nain"],1,"Luke 24:13-31","Their eyes were opened when He broke bread with them."],
+      ["John","NT","Gospels & Acts","Easy","NKJV","What was the very first miracle Jesus performed?",["Healing a leper","Turning water into wine","Walking on water","Feeding 5,000"],1,"John 2:1-11","Performed at a wedding feast in Cana of Galilee."],
+      ["John","NT","Gospels & Acts","Easy","KJV","Which well-known verse states, 'For God so loved the world, that he gave his only begotten Son'?",["John 1:1","John 3:16","John 10:10","John 14:6"],1,"John 3:16","Spoken by Jesus to Nicodemus."],
+      ["John","NT","Gospels & Acts","Easy","NKJV","Which friend did Jesus raise from the dead after four days in the tomb?",["Jairus","Lazarus","Stephen","Nicodemus"],1,"John 11:39-44","Jesus declared, 'I am the resurrection and the life.'"],
+      ["John","NT","Gospels & Acts","Medium","KJV","Which disciple doubted the resurrection until he could see the prints of the nails?",["Andrew","Thomas","Philip","Nathanael"],1,"John 20:24-28","Seeing the risen Christ, Thomas cried, 'My Lord and my God!'"],
+      ["John","NT","Gospels & Acts","Medium","NKJV","What is the shortest verse in the English Bible, found in John 11:35?",["Rejoice evermore","Jesus wept","Pray always","God is love"],1,"John 11:35","Showing Jesus' deep compassion at the tomb of Lazarus."],
+      ["Acts","NT","Gospels & Acts","Medium","NKJV","In what city were the disciples first called Christians?",["Jerusalem","Corinth","Antioch","Ephesus"],2,"Acts 11:26","Barnabas and Saul taught there for a whole year."],
+      ["Acts","NT","Gospels & Acts","Easy","KJV","On what road was Saul of Tarsus blinded by a bright light and converted?",["Road to Jericho","Road to Damascus","Road to Emmaus","Road to Gaza"],1,"Acts 9:3-6","The risen Jesus met Saul, who became the Apostle Paul."],
+      ["Acts","NT","Gospels & Acts","Easy","NKJV","Who was the first Christian martyr, stoned for his faithful witness?",["James","Stephen","Philip","Barnabas"],1,"Acts 7:54-60","As he died, Stephen prayed that God would not charge them with this sin."],
+      ["Acts","NT","Gospels & Acts","Medium","KJV","Which two missionaries sang hymns at midnight in the Philippian jail before an earthquake?",["Peter and John","Paul and Silas","Paul and Barnabas","Aquila and Priscilla"],1,"Acts 16:25-30","Their witness led to the conversion of the Philippian jailer."],
+
+      // --- EPISTLES (Romans – Jude) ---
+      ["Romans","NT","Epistles","Easy","KJV","According to Romans 6:23, the wages of sin is death, but the gift of God is what?",["Earthly peace","Eternal life through Jesus Christ","Great wisdom","Prosperity"],1,"Romans 6:23","Contrasting sin's penalty with God's free gift of grace."],
+      ["Romans","NT","Epistles","Easy","NKJV","According to Romans 8:28, all things work together for good to those who do what?",["Work hardest","Love God","Travel far","Speak loudly"],1,"Romans 8:28","To those who are the called according to His purpose."],
+      ["Romans","NT","Epistles","Medium","KJV","According to Romans 3:23, how many have sinned and come short of the glory of God?",["Most people","All","Half the world","Only Gentiles"],1,"Romans 3:23","All stand in need of the grace found in Christ."],
+      ["1 Corinthians","NT","Epistles","Easy","KJV","Which epistle contains the famous 'Love Chapter' (chapter 13)?",["Romans","1 Corinthians","Galatians","1 John"],1,"1 Corinthians 13","Faith, hope, and love abide—and the greatest of these is love."],
+      ["1 Corinthians","NT","Epistles","Medium","NKJV","According to 1 Corinthians 6:19, the believer's body is the temple of whom?",["Moses","The Holy Spirit","Solomon","David"],1,"1 Corinthians 6:19-20","Therefore believers are called to glorify God in their body."],
+      ["1 Corinthians","NT","Epistles","Medium","KJV","Which chapter of 1 Corinthians is the great chapter on Christ's resurrection?",["Chapter 10","Chapter 12","Chapter 15","Chapter 16"],2,"1 Corinthians 15","Declaring, 'O death, where is thy sting?'"],
+      ["2 Corinthians","NT","Epistles","Medium","NKJV","According to 2 Corinthians 5:7, how do believers walk?",["By sight","By faith, not by sight","By law","By feeling"],1,"2 Corinthians 5:7","Trusting God's unseen promises rather than outward circumstances."],
+      ["2 Corinthians","NT","Epistles","Medium","KJV","According to 2 Corinthians 9:7, God loveth what kind of giver?",["A wealthy giver","A cheerful giver","A reluctant giver","A proud giver"],1,"2 Corinthians 9:7","Giving freely from the heart."],
+      ["Galatians","NT","Epistles","Medium","KJV","How many fruits of the Spirit are listed in Galatians 5:22-23?",["Seven","Eight","Nine","Twelve"],2,"Galatians 5:22-23","Love, joy, peace, longsuffering, gentleness, goodness, faith, meekness, temperance."],
+      ["Galatians","NT","Epistles","Medium","NKJV","According to Galatians 6:7, whatever a man sows, that he will also what?",["Forget","Reap","Hide","Sell"],1,"Galatians 6:7","God is not mocked; spiritual harvests follow our seeds."],
+      ["Ephesians","NT","Epistles","Easy","KJV","In Ephesians 6, what is called 'the sword of the Spirit'?",["Prayer","The Gospel of Peace","The Word of God","Faith"],2,"Ephesians 6:17","Our offensive weapon in the armor of God."],
+      ["Ephesians","NT","Epistles","Easy","NKJV","According to Ephesians 2:8, by what have you been saved through faith?",["Good works","Grace","Family heritage","Knowledge"],1,"Ephesians 2:8-9","It is the gift of God, not of works, lest anyone should boast."],
+      ["Philippians","NT","Epistles","Easy","NKJV","Who wrote, 'I can do all things through Christ who strengthens me'?",["Peter","Paul","James","John"],1,"Philippians 4:13","Paul learned contentment in every circumstance through Christ."],
+      ["Philippians","NT","Epistles","Medium","KJV","According to Philippians 4:6, we should be careful (anxious) for nothing, but in everything do what?",["Work harder","Pray with thanksgiving","Run away","Worry quietly"],1,"Philippians 4:6-7","And the peace of God will guard your hearts and minds."],
+      ["Colossians","NT","Epistles","Medium","NKJV","According to Colossians 3:23, whatever you do, do it heartily, as to whom?",["Your boss","The Lord","Your neighbors","Yourself"],1,"Colossians 3:23","Transforming everyday labor into worshipful service."],
+      ["Colossians","NT","Epistles","Hard","KJV","In Colossians 3:2, Paul urges believers to set their affection (minds) on things where?",["On the earth","Above","In the past","In books"],1,"Colossians 3:2","Where Christ sits on the right hand of God."],
+      ["1 Thessalonians","NT","Epistles","Easy","KJV","What three-word command is found in 1 Thessalonians 5:17?",["Fear not today","Pray without ceasing","Love all men","Trust in God"],1,"1 Thessalonians 5:17","Cultivating continual communion with God."],
+      ["2 Thessalonians","NT","Epistles","Medium","NKJV","In 2 Thessalonians 3:3, Paul assures believers the Lord is faithful to establish them and guard them from whom?",["The Roman emperor","The evil one","Poverty","Storms"],1,"2 Thessalonians 3:3","God faithfully protects His children."],
+      ["1 Timothy","NT","Epistles","Easy","KJV","According to 1 Timothy 6:10, what is the root of all evil?",["Money itself","The love of money","Laziness","Anger"],1,"1 Timothy 6:10","Covetousness—not money itself—leads people into temptation."],
+      ["1 Timothy","NT","Epistles","Medium","NKJV","What did Paul tell young Timothy not to let anyone despise?",["His family","His youth","His accent","His wealth"],1,"1 Timothy 4:12","Urging him instead to be an example to believers."],
+      ["2 Timothy","NT","Epistles","Easy","NKJV","According to 2 Timothy 3:16, all Scripture is given by what?",["Human tradition","Inspiration of God","Royal decree","Angel dictation"],1,"2 Timothy 3:16","Literally 'God-breathed,' profitable for teaching and righteousness."],
+      ["2 Timothy","NT","Epistles","Medium","KJV","In 2 Timothy 4:7, Paul said, 'I have fought a good fight, I have finished my course, I have kept' what?",["My fortune","The faith","My silence","My youth"],1,"2 Timothy 4:7","Written near the close of Paul's earthly ministry."],
+      ["Titus","NT","Epistles","Hard","NKJV","On which island did Paul leave Titus to appoint elders?",["Cyprus","Crete","Malta","Patmos"],1,"Titus 1:5","Paul commissioned Titus to organize the churches in Crete."],
+      ["Philemon","NT","Epistles","Medium","NKJV","Which runaway servant did Paul ask Philemon to welcome back as a brother?",["Onesimus","Tychicus","Epaphras","Mark"],0,"Philemon 1:10-16","Onesimus's name means 'useful' or 'profitable.'"],
+      ["Hebrews","NT","Epistles","Medium","NKJV","Which Old Testament king-priest is highlighted as a type of Christ's eternal priesthood?",["Aaron","Melchizedek","Zadok","Solomon"],1,"Hebrews 7:1-3","A priest forever according to the order of Melchizedek."],
+      ["Hebrews","NT","Epistles","Easy","KJV","Which chapter of Hebrews is known as the 'Hall of Faith'?",["Chapter 1","Chapter 6","Chapter 11","Chapter 13"],2,"Hebrews 11","Celebrating Abel, Enoch, Noah, Abraham, Moses, Rahab, and many more."],
+      ["James","NT","Epistles","Easy","KJV","According to James 2:17, what is faith without works?",["Weak","Dead","Sufficient","Hidden"],1,"James 2:17","Genuine faith expresses itself in loving action."],
+      ["James","NT","Epistles","Easy","NKJV","According to James 1:5, if any of you lacks wisdom, what should he do?",["Read ten scrolls","Ask of God","Wait in silence","Buy counsel"],1,"James 1:5","God gives to all liberally and without reproach."],
+      ["1 Peter","NT","Epistles","Medium","NKJV","In 1 Peter 5:7, what does Peter say to cast upon God?",["Crowns","All your care","Past mistakes","Wealth"],1,"1 Peter 5:7","For He cares for you."],
+      ["1 Peter","NT","Epistles","Medium","KJV","In 1 Peter 2:9, believers are called a chosen generation, a holy nation, and a royal what?",["Army","Priesthood","Senate","Guild"],1,"1 Peter 2:9","Called to show forth the praises of Him who brought us into His light."],
+      ["2 Peter","NT","Epistles","Medium","KJV","According to 2 Peter 3:8, one day with the Lord is as a thousand what?",["Months","Years","Generations","Moments"],1,"2 Peter 3:8","God is patient, not willing that any should perish."],
+      ["1 John","NT","Epistles","Easy","NKJV","According to 1 John 1:9, if we confess our sins, God is faithful and just to do what?",["Forgive and cleanse us","Test us for a year","Remind us later","Keep silent"],0,"1 John 1:9","He cleanses us from all unrighteousness."],
+      ["1 John","NT","Epistles","Easy","KJV","According to 1 John 4:8, what simple three-word truth describes God's nature?",["God is light","God is love","God is holy","God is spirit"],1,"1 John 4:8","He who does not love does not know God, for God is love."],
+      ["2 John","NT","Epistles","Hard","KJV","To whom is the brief letter of 2 John addressed?",["Gaius","The elect lady and her children","Philemon","The church at Rome"],1,"2 John 1:1","John urges them to walk in truth and love."],
+      ["3 John","NT","Epistles","Hard","NKJV","Who is the beloved friend commended for hospitality in 3 John?",["Diotrephes","Gaius","Demetrius","Silas"],1,"3 John 1:1-6","Gaius warmly welcomed traveling believers."],
+      ["Jude","NT","Epistles","Hard","KJV","Which apostle's brother is Jude identified as in Jude 1:1?",["James","Andrew","Matthew","Philip"],0,"Jude 1:1","Urging believers to earnestly contend for the faith."],
+
+      // --- PROPHECY / REVELATION (Revelation) ---
+      ["Revelation","NT","Prophecy / Revelation","Easy","NKJV","To which island was the Apostle John exiled when he wrote Revelation?",["Patmos","Rhodes","Crete","Cyprus"],0,"Revelation 1:9","On Patmos for the word of God and the testimony of Jesus Christ."],
+      ["Revelation","NT","Prophecy / Revelation","Easy","KJV","In Revelation 1:8, Jesus declares Himself to be the Alpha and what?",["Beta","Omega","Delta","Sigma"],1,"Revelation 1:8","The beginning and the end, the first and the last."],
+      ["Revelation","NT","Prophecy / Revelation","Medium","NKJV","To how many churches in Asia Minor are the opening letters of Revelation addressed?",["Three","Seven","Ten","Twelve"],1,"Revelation 1:11","Ephesus, Smyrna, Pergamos, Thyatira, Sardis, Philadelphia, and Laodicea."],
+      ["Revelation","NT","Prophecy / Revelation","Medium","KJV","In Revelation 21:4, what will God wipe away from every eye in the new heaven and earth?",["Dust","All tears","Sleep","Shadows"],1,"Revelation 21:4","There shall be no more death, sorrow, crying, or pain."],
+      ["Revelation","NT","Prophecy / Revelation","Hard","NKJV","What are the foundations of the wall of the New Jerusalem adorned with in Revelation 21?",["Gold bars","Twelve kinds of precious stones","Cedar beams","Bronze plates"],1,"Revelation 21:19-20","Jasper, sapphire, chalcedony, emerald, and eight more jewels."]
+    ];
+
+    // Hydrate into object bank with stable IDs for localStorage seen-tracking
+    const QUESTION_BANK = RAW_QUESTIONS.map((q, idx) => ({
+      id: `q_${idx}`,
+      book: q[0],
+      testament: q[1],
+      category: q[2],
+      difficulty: q[3],
+      version: q[4],
+      question: q[5],
+      options: q[6],
+      answer: q[7],
+      ref: q[8],
+      explanation: q[9]
+    }));
+
+    // =========================================================================
+    // STATE & STORAGE (INCLUDING NON-REPEATING SEEN HISTORY)
+    // =========================================================================
+    const STORAGE_KEY_SCORE = "scripture_trivia_best_score";
+    const STORAGE_KEY_STREAK = "scripture_trivia_best_streak";
+    const STORAGE_KEY_SEEN = "scripture_trivia_seen_v1";
+
+    const state = {
+      category: "All",
+      difficulty: "All",
+      version: "Both",
+      count: "10",
+      timerEnabled: false,
+      soundEnabled: false,
+      questions: [],
+      currentIndex: 0,
+      scorePoints: 0,
+      correctCount: 0,
+      streak: 0,
+      bestRunStreak: 0,
+      missed: [],
+      answered: false,
+      timeLeft: 20,
+      timerId: null
+    };
+
+    // DOM References
+    const screens = {
+      start: document.getElementById("start-screen"),
+      quiz: document.getElementById("quiz-screen"),
+      results: document.getElementById("results-screen")
+    };
+
+    const el = {
+      coverageDisplay: document.getElementById("coverage-display"),
+      unseenDisplay: document.getElementById("unseen-display"),
+      resetSeenBtn: document.getElementById("reset-seen-btn"),
+      bestScoreDisplay: document.getElementById("best-score-display"),
+      bestStreakDisplay: document.getElementById("best-streak-display"),
+      categorySelect: document.getElementById("category-select"),
+      difficultyPills: document.getElementById("difficulty-pills"),
+      versionPills: document.getElementById("version-pills"),
+      countPills: document.getElementById("count-pills"),
+      timerToggle: document.getElementById("timer-toggle"),
+      soundToggle: document.getElementById("sound-toggle"),
+      startBtn: document.getElementById("start-btn"),
+      toast: document.getElementById("toast"),
+
+      qCurrent: document.getElementById("q-current"),
+      qTotal: document.getElementById("q-total"),
+      scoreDisplay: document.getElementById("score-display"),
+      streakDisplay: document.getElementById("streak-display"),
+      streakBadge: document.getElementById("streak-badge"),
+      timerBadge: document.getElementById("timer-badge"),
+      timerDisplay: document.getElementById("timer-display"),
+      progressFill: document.getElementById("progress-fill"),
+
+      qVersion: document.getElementById("q-version"),
+      qCategory: document.getElementById("q-category"),
+      qDifficulty: document.getElementById("q-difficulty"),
+      questionText: document.getElementById("question-text"),
+      optionsGrid: document.getElementById("options-grid"),
+
+      feedbackBox: document.getElementById("feedback-box"),
+      feedbackHeading: document.getElementById("feedback-heading"),
+      feedbackRef: document.getElementById("feedback-ref"),
+      feedbackText: document.getElementById("feedback-text"),
+      nextBtn: document.getElementById("next-btn"),
+
+      rankBadge: document.getElementById("rank-badge"),
+      resultsTitle: document.getElementById("results-title"),
+      finalScore: document.getElementById("final-score"),
+      finalPercent: document.getElementById("final-percent"),
+      finalPoints: document.getElementById("final-points"),
+      finalStreak: document.getElementById("final-streak"),
+      finalMissedCount: document.getElementById("final-missed-count"),
+      reviewSection: document.getElementById("review-section"),
+      reviewList: document.getElementById("review-list"),
+      playAgainBtn: document.getElementById("play-again-btn"),
+      settingsBtn: document.getElementById("settings-btn")
+    };
+
+    // =========================================================================
+    // TOAST & OPTIONAL WEB AUDIO CHIME
+    // =========================================================================
+    let toastTimer = null;
+    function showToast(msg) {
+      if (!el.toast) return;
+      el.toast.textContent = msg;
+      el.toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.toast.classList.remove("show"), 3200);
+    }
+
+    let audioCtx = null;
+    function playChime(isCorrect) {
+      if (!state.soundEnabled) return;
+      try {
+        if (!audioCtx) {
+          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        }
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(isCorrect ? 523.25 : 220, now);
+        if (isCorrect) {
+          osc.frequency.exponentialRampToValueAtTime(659.25, now + 0.12);
+        } else {
+          osc.frequency.exponentialRampToValueAtTime(175, now + 0.18);
+        }
+        gain.gain.setValueAtTime(0.08, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.26);
+      } catch (e) {
+        // Ignore audio errors in restricted browsers
+      }
+    }
+
+    // =========================================================================
+    // SEEN HISTORY HELPERS
+    // =========================================================================
+    function getSeenSet() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY_SEEN);
+        return new Set(raw ? JSON.parse(raw) : []);
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveSeenSet(set) {
+      try {
+        localStorage.setItem(STORAGE_KEY_SEEN, JSON.stringify([...set]));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function markQuestionSeen(id) {
+      const seen = getSeenSet();
+      seen.add(id);
+      saveSeenSet(seen);
+    }
+
+    function getFilteredPool() {
+      return QUESTION_BANK.filter((q) => {
+        let catOk = true;
+        if (state.category === "Old Testament") catOk = q.testament === "OT";
+        else if (state.category === "New Testament") catOk = q.testament === "NT";
+        else if (state.category !== "All") catOk = q.category === state.category;
+
+        const diffOk = state.difficulty === "All" || q.difficulty === state.difficulty;
+        const verOk = state.version === "Both" || q.version === state.version;
+        return catOk && diffOk && verOk;
+      });
+    }
+
+    function updateCoverageAndUnseen() {
+      const uniqueBooks = new Set(QUESTION_BANK.map((q) => q.book)).size;
+      if (el.coverageDisplay) {
+        el.coverageDisplay.textContent = `${uniqueBooks} Books • ${QUESTION_BANK.length} Questions`;
+      }
+      const pool = getFilteredPool();
+      const seen = getSeenSet();
+      const unseenCount = pool.filter((q) => !seen.has(q.id)).length;
+      if (el.unseenDisplay) {
+        el.unseenDisplay.textContent = `✨ Unseen in filter: ${unseenCount} / ${pool.length}`;
+      }
+    }
+
+    // =========================================================================
+    // INITIALIZATION & HELPERS
+    // =========================================================================
+    function loadSavedStats() {
+      const savedScore = parseInt(localStorage.getItem(STORAGE_KEY_SCORE) || "0", 10);
+      const savedStreak = parseInt(localStorage.getItem(STORAGE_KEY_STREAK) || "0", 10);
+      el.bestScoreDisplay.textContent = savedScore;
+      el.bestStreakDisplay.textContent = savedStreak;
+      updateCoverageAndUnseen();
+    }
+    ];
+
+    // =========================================================================
+    // STATE & STORAGE
+    // =========================================================================
+    const STORAGE_KEY_SCORE = "scripture_trivia_best_score";
+    const STORAGE_KEY_STREAK = "scripture_trivia_best_streak";
+
+    const state = {
+      category: "All",
+      difficulty: "All",
+      version: "Both",
+      count: 10,
+      timerEnabled: false,
+      questions: [],
+      currentIndex: 0,
+      scorePoints: 0,
+      correctCount: 0,
+      streak: 0,
+      bestRunStreak: 0,
+      missed: [],
+      answered: false,
+      timeLeft: 20,
+      timerId: null
+    };
+
+    // DOM References
+    const screens = {
+      start: document.getElementById("start-screen"),
+      quiz: document.getElementById("quiz-screen"),
+      results: document.getElementById("results-screen")
+    };
+
+    const el = {
+      bestScoreDisplay: document.getElementById("best-score-display"),
+      bestStreakDisplay: document.getElementById("best-streak-display"),
+      categorySelect: document.getElementById("category-select"),
+      difficultyPills: document.getElementById("difficulty-pills"),
+      versionPills: document.getElementById("version-pills"),
+      countPills: document.getElementById("count-pills"),
+      timerToggle: document.getElementById("timer-toggle"),
+      startBtn: document.getElementById("start-btn"),
+
+      qCurrent: document.getElementById("q-current"),
+      qTotal: document.getElementById("q-total"),
+      scoreDisplay: document.getElementById("score-display"),
+      streakDisplay: document.getElementById("streak-display"),
+      streakBadge: document.getElementById("streak-badge"),
+      timerBadge: document.getElementById("timer-badge"),
+      timerDisplay: document.getElementById("timer-display"),
+      progressFill: document.getElementById("progress-fill"),
+
+      qVersion: document.getElementById("q-version"),
+      qCategory: document.getElementById("q-category"),
+      qDifficulty: document.getElementById("q-difficulty"),
+      questionText: document.getElementById("question-text"),
+      optionsGrid: document.getElementById("options-grid"),
+
+      feedbackBox: document.getElementById("feedback-box"),
+      feedbackHeading: document.getElementById("feedback-heading"),
+      feedbackRef: document.getElementById("feedback-ref"),
+      feedbackText: document.getElementById("feedback-text"),
+      nextBtn: document.getElementById("next-btn"),
+
+      rankBadge: document.getElementById("rank-badge"),
+      resultsTitle: document.getElementById("results-title"),
+      finalScore: document.getElementById("final-score"),
+      finalPercent: document.getElementById("final-percent"),
+      finalPoints: document.getElementById("final-points"),
+      finalStreak: document.getElementById("final-streak"),
+      finalMissedCount: document.getElementById("final-missed-count"),
+      reviewSection: document.getElementById("review-section"),
+      reviewList: document.getElementById("review-list"),
+      playAgainBtn: document.getElementById("play-again-btn"),
+      settingsBtn: document.getElementById("settings-btn")
+    };
+
+    // =========================================================================
+    // INITIALIZATION & HELPERS
+    // =========================================================================
+    function loadSavedStats() {
+      const savedScore = parseInt(localStorage.getItem(STORAGE_KEY_SCORE) || "0", 10);
+      const savedStreak = parseInt(localStorage.getItem(STORAGE_KEY_STREAK) || "0", 10);
+      el.bestScoreDisplay.textContent = savedScore;
+      el.bestStreakDisplay.textContent = savedStreak;
+    }
+
+    function saveStatsIfBetter() {
+      const prevScore = parseInt(localStorage.getItem(STORAGE_KEY_SCORE) || "0", 10);
+      const prevStreak = parseInt(localStorage.getItem(STORAGE_KEY_STREAK) || "0", 10);
+      if (state.scorePoints > prevScore) {
+        localStorage.setItem(STORAGE_KEY_SCORE, String(state.scorePoints));
+      }
+      if (state.bestRunStreak > prevStreak) {
+        localStorage.setItem(STORAGE_KEY_STREAK, String(state.bestRunStreak));
+      }
+      loadSavedStats();
+    }
+
+    function showScreen(name) {
+      Object.values(screens).forEach((s) => s.classList.remove("active"));
+      screens[name].classList.add("active");
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function setupPillGroup(container, onSelect) {
+      const buttons = container.querySelectorAll(".pill-btn");
+      buttons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          buttons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          onSelect(btn.dataset.value);
+        });
+      });
+    }
+
+    // Wire up setup pills
+    setupPillGroup(el.difficultyPills, (val) => {
+      state.difficulty = val;
+      updateCoverageAndUnseen();
+    });
+    setupPillGroup(el.versionPills, (val) => {
+      state.version = val;
+      updateCoverageAndUnseen();
+    });
+    setupPillGroup(el.countPills, (val) => {
+      state.count = val;
+    });
+    el.categorySelect.addEventListener("change", () => {
+      state.category = el.categorySelect.value;
+      updateCoverageAndUnseen();
+    });
+    el.resetSeenBtn.addEventListener("click", () => {
+      localStorage.removeItem(STORAGE_KEY_SEEN);
+      updateCoverageAndUnseen();
+      showToast("Seen question history cleared — all questions are fresh!");
+    });
+
+    // =========================================================================
+    // SMART NON-REPEATING QUIZ FLOW
+    // =========================================================================
+    function buildQuestionSet() {
+      let pool = getFilteredPool();
+      if (pool.length === 0) {
+        pool = [...QUESTION_BANK];
+      }
+
+      const seen = getSeenSet();
+
+      // Special mode: All 66 Books (1 question per book, preferring unseen)
+      if (state.count === "66") {
+        const byBook = new Map();
+        QUESTION_BANK.forEach((q) => {
+          if (!byBook.has(q.book)) byBook.set(q.book, []);
+          byBook.get(q.book).push(q);
+        });
+        const picked = [];
+        byBook.forEach((list) => {
+          const unseen = list.filter((q) => !seen.has(q.id));
+          const source = unseen.length > 0 ? unseen : list;
+          picked.push(shuffle(source)[0]);
+        });
+        return shuffle(picked);
+      }
+
+      let unseen = pool.filter((q) => !seen.has(q.id));
+
+      // Special mode: All Remaining Unseen
+      if (state.count === "remaining") {
+        if (unseen.length === 0) {
+          pool.forEach((q) => seen.delete(q.id));
+          saveSeenSet(seen);
+          showToast("All questions seen — shuffling a fresh cycle!");
+          return shuffle(pool);
+        }
+        return shuffle(unseen);
+      }
+
+      const targetCount = Math.min(parseInt(state.count, 10) || 10, pool.length);
+
+      // Reset seen pool for this filter if exhausted
+      if (unseen.length === 0) {
+        pool.forEach((q) => seen.delete(q.id));
+        saveSeenSet(seen);
+        unseen = [...pool];
+        showToast("All questions in this selection were seen — fresh cycle started!");
+      }
+
+      const chosen = shuffle(unseen).slice(0, targetCount);
+
+      // If not enough unseen remain to fill the round, top up with shuffled seen ones
+      if (chosen.length < targetCount) {
+        const chosenIds = new Set(chosen.map((q) => q.id));
+        const seenPool = pool.filter((q) => !chosenIds.has(q.id));
+        chosen.push(...shuffle(seenPool).slice(0, targetCount - chosen.length));
+        showToast("Pool nearly complete — filled remaining slots with shuffled review questions.");
+      }
+
+      return chosen;
+    }
+
+    function startQuiz() {
+      state.category = el.categorySelect.value;
+      state.timerEnabled = el.timerToggle.checked;
+      state.soundEnabled = el.soundToggle ? el.soundToggle.checked : false;
+      state.questions = buildQuestionSet();
+      state.currentIndex = 0;
+      state.scorePoints = 0;
+      state.correctCount = 0;
+      state.streak = 0;
+      state.bestRunStreak = 0;
+      state.missed = [];
+
+      el.qTotal.textContent = state.questions.length;
+      el.scoreDisplay.textContent = "0";
+      el.streakDisplay.textContent = "0";
+      el.streakBadge.classList.remove("streak-hot");
+
+      showScreen("quiz");
+      renderQuestion();
+    }
+
+    function stopTimer() {
+      if (state.timerId) {
+        clearInterval(state.timerId);
+        state.timerId = null;
+      }
+    }
+
+    function startTimer() {
+      stopTimer();
+      if (!state.timerEnabled) {
+        el.timerBadge.style.display = "none";
+        return;
+      }
+      el.timerBadge.style.display = "inline-flex";
+      el.timerBadge.classList.remove("timer-warn");
+      state.timeLeft = 20;
+      el.timerDisplay.textContent = state.timeLeft;
+
+      state.timerId = setInterval(() => {
+        state.timeLeft--;
+        el.timerDisplay.textContent = Math.max(0, state.timeLeft);
+        if (state.timeLeft <= 5) {
+          el.timerBadge.classList.add("timer-warn");
+        }
+        if (state.timeLeft <= 0) {
+          stopTimer();
+          handleAnswer(-1, true);
+        }
+      }, 1000);
+    }
+
+    function renderQuestion() {
+      const q = state.questions[state.currentIndex];
+      state.answered = false;
+
+      // Mark question as seen as soon as it is presented
+      markQuestionSeen(q.id);
+
+      el.qCurrent.textContent = state.currentIndex + 1;
+      el.progressFill.style.width = `${(state.currentIndex / state.questions.length) * 100}%`;
+
+      el.qVersion.textContent = q.version;
+      el.qCategory.textContent = `${q.book} • ${q.category}`;
+      el.qDifficulty.textContent = q.difficulty;
+      el.questionText.textContent = q.question;
+
+      el.feedbackBox.className = "feedback-box";
+      el.nextBtn.style.display = "none";
+      el.nextBtn.textContent =
+        state.currentIndex === state.questions.length - 1 ? "See Results →" : "Next Question →";
+
+      el.optionsGrid.innerHTML = "";
+      const keyLabels = ["A", "B", "C", "D"];
+      q.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="option-key">${keyLabels[idx]}</span><span>${optText}</span>`;
+        btn.addEventListener("click", () => handleAnswer(idx, false));
+        el.optionsGrid.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function handleAnswer(selectedIndex, timedOut) {
+      if (state.answered) return;
+      state.answered = true;
+      stopTimer();
+
+      const q = state.questions[state.currentIndex];
+      const buttons = el.optionsGrid.querySelectorAll(".option-btn");
+      buttons.forEach((b) => (b.disabled = true));
+
+      const isCorrect = !timedOut && selectedIndex === q.answer;
+      playChime(isCorrect);
+
+      if (isCorrect) {
+        buttons[selectedIndex].classList.add("correct");
+        state.correctCount++;
+        state.streak++;
+        if (state.streak > state.bestRunStreak) {
+          state.bestRunStreak = state.streak;
+        }
+        // Points: 10 base + 2 bonus per streak level over 1
+        const bonus = state.streak > 1 ? (state.streak - 1) * 2 : 0;
+        const earned = 10 + bonus;
+        state.scorePoints += earned;
+
+        el.feedbackHeading.textContent =
+          bonus > 0 ? `✓ Correct! (+${earned} pts • Streak Bonus!)` : `✓ Correct! (+${earned} pts)`;
+        el.feedbackHeading.style.color = "var(--correct-text)";
+        el.feedbackBox.className = "feedback-box show is-correct";
+      } else {
+        if (!timedOut && buttons[selectedIndex]) {
+          buttons[selectedIndex].classList.add("wrong");
+        }
+        buttons[q.answer].classList.add("correct");
+        state.streak = 0;
+        state.missed.push({
+          question: q.question,
+          correctAnswer: q.options[q.answer],
+          ref: q.ref,
+          version: q.version,
+          explanation: q.explanation
+        });
+
+        el.feedbackHeading.textContent = timedOut ? "⏱ Time's Up!" : "✗ Not Quite";
+        el.feedbackHeading.style.color = "var(--wrong-text)";
+        el.feedbackBox.className = "feedback-box show is-wrong";
+      }
+
+      el.feedbackRef.textContent = `${q.ref} (${q.version})`;
+      el.feedbackText.textContent = q.explanation;
+
+      el.scoreDisplay.textContent = state.scorePoints;
+      el.streakDisplay.textContent = state.streak;
+      if (state.streak >= 3) {
+        el.streakBadge.classList.add("streak-hot");
+      } else {
+        el.streakBadge.classList.remove("streak-hot");
+      }
+
+      el.progressFill.style.width = `${((state.currentIndex + 1) / state.questions.length) * 100}%`;
+      el.nextBtn.style.display = "inline-flex";
+    }
+
+    function nextStep() {
+      if (!state.answered) return;
+      if (state.currentIndex < state.questions.length - 1) {
+        state.currentIndex++;
+        renderQuestion();
+      } else {
+        finishQuiz();
+      }
+    }
+
+    function getRank(pct) {
+      if (pct >= 90) return { badge: "Scripture Scholar", title: "Extraordinary Knowledge!" };
+      if (pct >= 75) return { badge: "Faithful Berean", title: "Well Done!" };
+      if (pct >= 50) return { badge: "Diligent Seeker", title: "Great Effort!" };
+      return { badge: "Eager Student", title: "Keep Searching the Scriptures!" };
+    }
+
+    function finishQuiz() {
+      stopTimer();
+      saveStatsIfBetter();
+
+      const total = state.questions.length;
+      const pct = Math.round((state.correctCount / total) * 100);
+      const rank = getRank(pct);
+
+      el.rankBadge.textContent = rank.badge;
+      el.resultsTitle.textContent = rank.title;
+      el.finalScore.textContent = `${state.correctCount} / ${total}`;
+      el.finalPercent.textContent = `${pct}% Accuracy`;
+      el.finalPoints.textContent = state.scorePoints;
+      el.finalStreak.textContent = state.bestRunStreak;
+      el.finalMissedCount.textContent = state.missed.length;
+
+      el.reviewList.innerHTML = "";
+      if (state.missed.length === 0) {
+        el.reviewSection.style.display = "none";
+      } else {
+        el.reviewSection.style.display = "block";
+        state.missed.forEach((m) => {
+          const item = document.createElement("div");
+          item.className = "review-item";
+          item.innerHTML = `
+            <div class="r-q">${m.question}</div>
+            <div class="r-meta">Answer: ${m.correctAnswer} — ${m.ref} (${m.version})</div>
+            <div class="r-note">${m.explanation}</div>
+          `;
+          el.reviewList.appendChild(item);
+        });
+      }
+
+      showScreen("results");
+    }
+
+    // =========================================================================
+    // EVENT LISTENERS & KEYBOARD SHORTCUTS
+    // =========================================================================
+    el.startBtn.addEventListener("click", startQuiz);
+    el.nextBtn.addEventListener("click", nextStep);
+    el.playAgainBtn.addEventListener("click", startQuiz);
+    el.settingsBtn.addEventListener("click", () => {
+      stopTimer();
+      updateCoverageAndUnseen();
+      showScreen("start");
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!screens.quiz.classList.contains("active")) return;
+
+      const lower = e.key.toLowerCase();
+      if (!state.answered && ["1", "2", "3", "4"].includes(e.key)) {
+        const idx = parseInt(e.key, 10) - 1;
+        handleAnswer(idx, false);
+      } else if (!state.answered && ["a", "b", "c", "d"].includes(lower)) {
+        const idx = ["a", "b", "c", "d"].indexOf(lower);
+        handleAnswer(idx, false);
+      } else if (state.answered && (e.key === "Enter" || e.key === " ")) {
+        e.preventDefault();
+        nextStep();
+      }
+    });
+
+    // Boot
+    loadSavedStats();
+
+    // =========================================================================
+    // FULLSCREEN TOGGLE (with vendor fallbacks)
+    // =========================================================================
+    const fullscreenBtn = document.getElementById("fullscreen-btn");
+    const fsIconEnter = document.getElementById("fs-icon-enter");
+    const fsIconExit = document.getElementById("fs-icon-exit");
+    const fsLabel = document.getElementById("fs-label");
+
+    function getFullscreenElement() {
+      return (
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.msFullscreenElement ||
+        null
+      );
+    }
+
+    function updateFullscreenUI() {
+      const isFs = Boolean(getFullscreenElement());
+      fsIconEnter.style.display = isFs ? "none" : "block";
+      fsIconExit.style.display = isFs ? "block" : "none";
+      const label = isFs ? "Exit Full Screen" : "Full Screen";
+      fsLabel.textContent = label;
+      fullscreenBtn.title = label;
+      fullscreenBtn.setAttribute("aria-label", label);
+    }
+
+    function toggleFullscreen() {
+      const docEl = document.documentElement;
+      if (!getFullscreenElement()) {
+        if (docEl.requestFullscreen) {
+          docEl.requestFullscreen().catch(() => {});
+        } else if (docEl.webkitRequestFullscreen) {
+          docEl.webkitRequestFullscreen();
+        } else if (docEl.msRequestFullscreen) {
+          docEl.msRequestFullscreen();
+        }
+      } else {
+        if (document.exitFullscreen) {
+          document.exitFullscreen().catch(() => {});
+        } else if (document.webkitExitFullscreen) {
+          document.webkitExitFullscreen();
+        } else if (document.msExitFullscreen) {
+          document.msExitFullscreen();
+        }
+      }
+    }
+
+    fullscreenBtn.addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", updateFullscreenUI);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenUI);
+    document.addEventListener("MSFullscreenChange", updateFullscreenUI);
+
+    // =========================================================================
+    // SINGLE-FILE PWA SETUP (Dynamic Icons, Manifest, Service Worker, Install)
+    // =========================================================================
+    function generateAppIcon(size) {
+      const canvas = document.createElement("canvas");
+      canvas.width = size;
+      canvas.height = size;
+      const ctx = canvas.getContext("2d");
+
+      // Burgundy leather background with subtle radial gradient
+      const bgGrad = ctx.createRadialGradient(
+        size * 0.5,
+        size * 0.35,
+        size * 0.08,
+        size * 0.5,
+        size * 0.5,
+        size * 0.72
+      );
+      bgGrad.addColorStop(0, "#5a2230");
+      bgGrad.addColorStop(1, "#2a0e15");
+      ctx.fillStyle = bgGrad;
+      ctx.fillRect(0, 0, size, size);
+
+      // Ornate gold double border
+      const pad = size * 0.08;
+      ctx.strokeStyle = "#c9a24b";
+      ctx.lineWidth = Math.max(2, size * 0.025);
+      ctx.strokeRect(pad, pad, size - pad * 2, size - pad * 2);
+
+      const padInner = size * 0.12;
+      ctx.strokeStyle = "rgba(229, 198, 117, 0.55)";
+      ctx.lineWidth = Math.max(1, size * 0.01);
+      ctx.strokeRect(padInner, padInner, size - padInner * 2, size - padInner * 2);
+
+      // Subtle gold cross emblem behind text
+      ctx.fillStyle = "rgba(229, 198, 117, 0.22)";
+      const cx = size * 0.5;
+      const crossTop = size * 0.2;
+      const crossH = size * 0.6;
+      const barW = size * 0.06;
+      ctx.fillRect(cx - barW / 2, crossTop, barW, crossH);
+      ctx.fillRect(size * 0.3, size * 0.38, size * 0.4, barW);
+
+      // "ST" serif monogram in gold
+      ctx.fillStyle = "#e5c675";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.font = `700 ${Math.round(size * 0.34)}px Georgia, serif`;
+      ctx.fillText("ST", size * 0.5, size * 0.52);
+
+      return canvas.toDataURL("image/png");
+    }
+
+    (function initPWA() {
+      try {
+        const icon192 = generateAppIcon(192);
+        const icon512 = generateAppIcon(512);
+
+        const faviconEl = document.getElementById("dynamic-favicon");
+        const appleIconEl = document.getElementById("dynamic-apple-icon");
+        const manifestEl = document.getElementById("dynamic-manifest");
+
+        if (faviconEl) faviconEl.href = icon192;
+        if (appleIconEl) appleIconEl.href = icon192;
+
+        const manifest = {
+          name: "Scripture Trivia — KJV & NKJV",
+          short_name: "Scripture Trivia",
+          description: "A leather-bound style Bible trivia game covering all 66 books of the KJV and NKJV.",
+          start_url: "./",
+          display: "standalone",
+          background_color: "#1b1214",
+          theme_color: "#3b151e",
+          icons: [
+            {
+              src: icon192,
+              sizes: "192x192",
+              type: "image/png",
+              purpose: "any maskable"
+            },
+            {
+              src: icon512,
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "any maskable"
+            }
+          ]
+        };
+
+        const manifestBlob = new Blob([JSON.stringify(manifest)], {
+          type: "application/manifest+json"
+        });
+        if (manifestEl) {
+          manifestEl.href = URL.createObjectURL(manifestBlob);
+        }
+
+        // Register a lightweight inline Service Worker where supported (http/https)
+        if ("serviceWorker" in navigator && (location.protocol === "https:" || location.protocol === "http:")) {
+          const swCode = `
+            self.addEventListener("install", (event) => {
+              self.skipWaiting();
+            });
+            self.addEventListener("activate", (event) => {
+              event.waitUntil(self.clients.claim());
+            });
+            self.addEventListener("fetch", (event) => {
+              event.respondWith(
+                fetch(event.request).catch(() => caches.match(event.request))
+              );
+            });
+          `;
+          const swBlob = new Blob([swCode], { type: "application/javascript" });
+          const swUrl = URL.createObjectURL(swBlob);
+          navigator.serviceWorker.register(swUrl).catch(() => {
+            // Gracefully ignore registration restrictions (e.g., sandboxed iframes or file://)
+          });
+        }
+      } catch (err) {
+        // Gracefully ignore PWA setup errors in restricted environments
+      }
+    })();
+
+    // Install App prompt handling
+    let deferredInstallPrompt = null;
+    const installAppBtn = document.getElementById("install-app-btn");
+
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      if (installAppBtn) {
+        installAppBtn.style.display = "inline-flex";
+      }
+    });
+
+    if (installAppBtn) {
+      installAppBtn.addEventListener("click", async () => {
+        if (!deferredInstallPrompt) return;
+        deferredInstallPrompt.prompt();
+        try {
+          await deferredInstallPrompt.userChoice;
+        } catch (err) {
+          // Ignore if dismissed
+        }
+        deferredInstallPrompt = null;
+        installAppBtn.style.display = "none";
+      });
+    }
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      if (installAppBtn) {
+        installAppBtn.style.display = "none";
+      }
+    });
+  </script>
+</body>
+</html>
